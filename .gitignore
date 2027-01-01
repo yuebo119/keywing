@@ -43,18 +43,18 @@ project.lock.json
 
 # 打包中间产物（内嵌网关载荷与临时清单）
 *.bin.br
-gateway.*.bin.br
+keywing.*.bin.br
 *.sha256.tmp
 
 # 本地运行数据（设计上写入用户配置目录，这里兜底忽略仓库内副本）
-.gateway/
-gateway-data/
+.keywing/
+keywing-data/
 /runtime.json
 /control.token
 /usage.jsonl
 /usage.jsonl.*
-/gateway.log
-/gateway.log.*
+/keywing.log
+/keywing.log.*
 /config.local.json
 *.pid
 

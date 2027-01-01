@@ -1,22 +1,23 @@
-# 本地 LLM 网关设计方案
+# Keywing — 本地 LLM 网关设计方案
 
-- 版本：v3.7（双进程 + 单 AOT 文件 + AwAUI 唯一桌面栈版）
-- 日期：2026-12-29（v3.7 修订：2027-01-01）
+- 版本：v3.8（Keywing 品牌统一版）
+- 日期：2026-12-29（v3.8 修订：2027-01-01）
 - 状态：待评审
-- 技术栈：.NET 11 · AwAUI 0.4.2（NativeAOT，无 WebView）· 双进程 + 单 AOT 文件（all-in-one，桌面文件内嵌压缩的 `gateway`）· 全栈 AOT 兼容基线见 2.6
+- 产品名：**Keywing**
+- 技术栈：.NET 11 · AwAUI 0.4.2（NativeAOT，无 WebView）· 双进程 + 单 AOT 文件（all-in-one，桌面文件内嵌压缩的 `keywing`）· 全栈 AOT 兼容基线见 2.6
 - 定位：单文件、零依赖、亚 50MB 常驻的本地 LLM 网关，专注 API Key 供应商
 - 参考分析：`_ref/magpie/`（yetone/magpie，main @ `aa200a7d`）；v3.1 对照最新 main @ `f1a4c837`（2026-12-29）
 - 实测探针：`_ref/probe-dotnet-gateway/`、`/tmp/awaui-probe/`（AwAUI 0.4.2 NativeAOT 探针，2027-01-01）
 
 **v1 → v2 变更：** 增加客户端兼容性（Claude Code 模型发现、Codex Responses/WebSocket、`count_tokens`、`previous_response_id`）、协议字段级映射与能力矩阵、失败语义与防重复计费、上下文窗口适配、威胁模型、配置 schema 与迁移、用量与成本模型、背压与内存上限、完整测试矩阵、发布与版本策略、反方观点与回应。
 
-**v2 → v3 变更（查漏补缺）：** 依据 magpie 源码补上 6 个真实协议边界——gzip 请求体（OpenCode 会压缩）、`?beta=true` 查询（Claude Code 所发）、`/responses` 别名（Codex 后台路径）、Gemini 路径内模型名与 `:countTokens`、`/v1beta/models`、Anthropic `ping` 事件；新增跨协议流式事件映射（5.16）、请求头/鉴权/baseUrl 规则（5.17）、入站路由表与解码边界（5.18）、转换顺序约束（5.19）、错误码映射表（5.11）、吞吐实测（17,085 req/s @16 并发 / 28,346 @64）、浏览器 `Origin` 防护、桌面分发形态（含 gateway 二进制）、配置扩展（headers/extraBody/clientKeys）、测试与发布清单补充。
+**v2 → v3 变更（查漏补缺）：** 依据 magpie 源码补上 6 个真实协议边界——gzip 请求体（OpenCode 会压缩）、`?beta=true` 查询（Claude Code 所发）、`/responses` 别名（Codex 后台路径）、Gemini 路径内模型名与 `:countTokens`、`/v1beta/models`、Anthropic `ping` 事件；新增跨协议流式事件映射（5.16）、请求头/鉴权/baseUrl 规则（5.17）、入站路由表与解码边界（5.18）、转换顺序约束（5.19）、错误码映射表（5.11）、吞吐实测（17,085 req/s @16 并发 / 28,346 @64）、浏览器 `Origin` 防护、桌面分发形态（含 keywing 二进制）、配置扩展（headers/extraBody/clientKeys）、测试与发布清单补充。
 
 **v3.0 → v3.1 变更（对照 main @ f1a4c837）：** 修正 3 条过时结论（zstd 请求体、Gemini 参数增量、Chat 文件块）；补齐 `/v1/responses/compact`、裸别名路由、自定义（freeform）工具、Claude Code `[1m]`/effort 模型后缀、`/v1/models` 元数据、Anthropic 流式 usage 放置与 null 归一、请求体 UTF-8/重复键归一、413 与上下文超限/Responses 错误码、空回复与截断流规则、401 Key 退避阶梯与 `retryCount`/`retryCodes`/`passCodes`/`X-Should-Retry`、上游协议自适应、Gemini `serviceTier`/并行调用顺序、内存累计上限与 60s 读空闲；同步配置、安全、测试、里程碑、风险与附录。
 
 **v3.1 → v3.2 变更：** 修正 baseUrl 约定（不再统一要求 `/v1`，按协议区分前缀并覆盖 Anthropic 不带 `/v1`、GLM `/api/paas/v4` 等真实预设）；新增停止原因映射与字段支持边界（5.20）与协议选择顺序（5.4）；补 Agent 接入配置示例（附录 E）与 v1 内置供应商预设（附录 F）；补 ZstdSharp.Port AOT 探针实测（+0.51MB，无原生 `.so`）；状态/配置示例补 `protocolMemo`、`costUsd`、`allowBrowserOrigin`。
 
-**v3.2 → v3.3 变更（架构与桌面栈）：** 确认双进程为默认架构，分发改为单 AOT 文件（all-in-one：桌面可执行文件内嵌压缩的 `gateway` 二进制，运行时释放并 spawn 独立网关进程，保留 `--embedded` 单进程可选）；桌面 UI 栈采用 AwAUI 0.4.2（纯 C# 自研渲染、`AwAUI.Controls` + `AwAUI.Themes.Fluent`、原生 Mica/MicaAlt/Acrylic 三材质、`Platform.Tray` 跨平台托盘、`UseSingleInstance`）；新增 2.5 完整技术栈明细；同步 2.2 验收指标、3.1/3.5/3.6/3.7 论证、第 4 章架构图、10.3 打包、11.5 依赖、14 项目结构、16 里程碑与 17 风险表。
+**v3.2 → v3.3 变更（架构与桌面栈）：** 确认双进程为默认架构，分发改为单 AOT 文件（all-in-one：桌面可执行文件内嵌压缩的 `keywing` 二进制，运行时释放并 spawn 独立网关进程，保留 `--embedded` 单进程可选）；桌面 UI 栈采用 AwAUI 0.4.2（纯 C# 自研渲染、`AwAUI.Controls` + `AwAUI.Themes.Fluent`、原生 Mica/MicaAlt/Acrylic 三材质、`Platform.Tray` 跨平台托盘、`UseSingleInstance`）；新增 2.5 完整技术栈明细；同步 2.2 验收指标、3.1/3.5/3.6/3.7 论证、第 4 章架构图、10.3 打包、11.5 依赖、14 项目结构、16 里程碑与 17 风险表。
 
 **v3.3 → v3.4 变更（单一最优技术栈）：** 桌面端统一为 AwAUI 0.4.2 单一技术栈，清理历史桌面栈方案与旧探针基线数据，M0 三页探针改为质量门禁（未通过即阻塞修复，不进入 M1）；桌面验收与预算全部改用 AwAUI 实测与预估；技术栈逐层复核并升级为当前最优组合：CLI 改用 `System.CommandLine` 3.0.1，请求 ID 改用 BCL UUIDv7（`Guid.CreateVersion7()`），测试与基准采用源生成、AOT 友好组合，新增日志、并发队列、本地化、安全原语等层说明，明确 `InvariantGlobalization=true` 的取舍，补充已评估未采用的组件清单；同步 3.1/3.5/3.6/3.7/3.10–3.14、4.2/4.3、9.3、10.2/10.3、11.4/11.5、13、14、16.1、17、18 与附录 A/C/D。
 
@@ -24,7 +25,9 @@
 
 **v3.5 → v3.6 变更（全栈 AOT 基线）：** 新增 2.6 全栈 AOT 兼容矩阵、禁用清单与 CI 门禁；构建加入 `EnableTrimAnalyzer` 与 `VerifyReferenceAotCompatibility`（IL3058），IL2xxx/IL3xxx/IL3058 视为错误；内嵌网关载荷由 `EmbeddedResource` 改为可执行文件尾部载荷（payload trailer），用 `Environment.ProcessPath` + `FileStream` 读取，规避 NativeAOT 下不可靠的 `Assembly.GetManifestResourceStream`/`ResourceManager`；本地化资源表改为源生成 JSON + 静态访问器；`System.CommandLine` 仅用核心解析与显式 `SetAction`（禁用反射绑定扩展）；BenchmarkDotNet 以 `--runtimes nativeaot` 运行 NativeAOT 基准；同步 2.2/2.5/2.6、3.1/3.5/3.7/3.12/3.14、4.3、10.3、12.1、14、15.5/15.6、16.1/16.2/16.3、17、18 与附录 D。
 
-**v3.6 → v3.7 变更（一致性校对）：** 统一 M0 与 M4 的验收时点（M0 只验收未内嵌网关的三页探针；完整 7 页界面、all-in-one 载荷、`--embedded` 同进程、托盘与首次释放耗时归 M4 验收）；修正 14 章发布命令顺序为「网关发布 → 桌面 AOT 发布 → 追加载荷 → 签名公证」；3.14 的 all-in-one 门限移出 M0 门禁清单并注明 M4 验收；2.2/16.1/16.3 的 AOT 警告口径统一为 IL2xxx/IL3xxx/IL3058；10.3 定义「内嵌网关」即尾部载荷中的 `gateway` 二进制，2.5/3.5 的载荷实现细节改为引用 10.3 与 2.6；14 章新增 `benchmarks/Gateway.Benchmarks/` 目录。
+**v3.6 → v3.7 变更（一致性校对）：** 统一 M0 与 M4 的验收时点（M0 只验收未内嵌网关的三页探针；完整 7 页界面、all-in-one 载荷、`--embedded` 同进程、托盘与首次释放耗时归 M4 验收）；修正 14 章发布命令顺序为「网关发布 → 桌面 AOT 发布 → 追加载荷 → 签名公证」；3.14 的 all-in-one 门限移出 M0 门禁清单并注明 M4 验收；2.2/16.1/16.3 的 AOT 警告口径统一为 IL2xxx/IL3xxx/IL3058；10.3 定义「内嵌网关」即尾部载荷中的 `keywing` 二进制，2.5/3.5 的载荷实现细节改为引用 10.3 与 2.6；14 章新增 `benchmarks/Keywing.Benchmarks/` 目录。
+
+**v3.7 → v3.8 变更（Keywing 品牌统一）：** 项目定名 **Keywing**；二进制与命令统一为 `keywing`/`keywing-desktop`（原 `gateway`/`gateway-desktop`）；配置目录、缓存目录、日志与锁文件统一为 `keywing`（`~/.config/keywing`、`keywing.log`、`keywing.lock`）；客户端 Key 前缀改为 `kw-`；请求头改为 `X-Keywing-Request-Id`；User-Agent 改为 `keywing/<version>`；载荷 magic 改为 `KYWG`；解决方案与项目名统一为 `Keywing.*`；Agent 接入示例的 provider 名与环境变量改为 `keywing`/`KEYWING_API_KEY`；同步 `docs/tasks.md`、`AGENTS.md`、`.gitignore` 与 `docs/ui-prototype.html`；`magpie` 源码引用与 `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` 保留。
 
 ---
 
@@ -32,9 +35,9 @@
 
 本方案用**两个进程、一个代码库、单 AOT 分发文件**实现目标：
 
-1. **`gateway`**：无头网关 + CLI，单个 NativeAOT 可执行文件。原型实测 14.18MB、冷启动 24ms、空闲 22.1MB RSS。它是"单文件、零依赖、亚 50MB 常驻"的主体。
-2. **`gateway-desktop`**：AwAUI 0.4.2 控制台（纯 C# 自研渲染、`AwAUI.Controls` + `AwAUI.Themes.Fluent`），按需启动、关窗退出。最小空壳 AOT 探针实测 11.92MB 单文件、Xvfb 软件渲染空闲 RSS 26.4MB（PSS 21.5MB）；完整 7 页界面体积与内存由 M0 探针门禁复测。
-3. **单 AOT 文件分发（all-in-one）**：`gateway-desktop` 单文件内嵌 Brotli 压缩的目标 RID `gateway` 二进制；首次运行或版本升级时校验 SHA-256 并释放到用户缓存目录，再由桌面壳 spawn 为独立进程（双进程隔离不变）。另保留独立 `gateway` 单文件发布物供无头部署与 CLI 使用，以及 `--embedded` 同进程可选模式。
+1. **`keywing`**：无头网关 + CLI，单个 NativeAOT 可执行文件。原型实测 14.18MB、冷启动 24ms、空闲 22.1MB RSS。它是"单文件、零依赖、亚 50MB 常驻"的主体。
+2. **`keywing-desktop`**：AwAUI 0.4.2 控制台（纯 C# 自研渲染、`AwAUI.Controls` + `AwAUI.Themes.Fluent`），按需启动、关窗退出。最小空壳 AOT 探针实测 11.92MB 单文件、Xvfb 软件渲染空闲 RSS 26.4MB（PSS 21.5MB）；完整 7 页界面体积与内存由 M0 探针门禁复测。
+3. **单 AOT 文件分发（all-in-one）**：`keywing-desktop` 单文件内嵌 Brotli 压缩的目标 RID `keywing` 二进制；首次运行或版本升级时校验 SHA-256 并释放到用户缓存目录，再由桌面壳 spawn 为独立进程（双进程隔离不变）。另保留独立 `keywing` 单文件发布物供无头部署与 CLI 使用，以及 `--embedded` 同进程可选模式。
 
 核心设计取自 magpie 的经验但去掉其重量：统一 IR + 同协议直通快路径、hold-until-first-content 流式故障转移、数据驱动的故障分类表、顶层扫描 JSON 解析。明确不做订阅复用、Agent 配置改写、插件宿主和 WebView。
 
@@ -131,12 +134,12 @@
 
 | 指标 | 目标 | 实测依据（原型） |
 |---|---|---|
-| `gateway` 单文件 | ≤ 25MB | 14.18MB（仅 Kestrel 热路径） |
-| `gateway` 冷启动 | ≤ 50ms | 中位数 23.8ms（21.6–25.0ms） |
-| `gateway` 空闲 RSS | ≤ 30MB | 22.1MB（匿名 9.0MB） |
+| `keywing` 单文件 | ≤ 25MB | 14.18MB（仅 Kestrel 热路径） |
+| `keywing` 冷启动 | ≤ 50ms | 中位数 23.8ms（21.6–25.0ms） |
+| `keywing` 空闲 RSS | ≤ 30MB | 22.1MB（匿名 9.0MB） |
 | 网关附加延迟 p50 | ≤ 0.5ms | 0.10–0.19ms（共享 CPU，量级参考） |
 | 小请求吞吐（本机回环） | ≥ 5,000 req/s（M2 实测） | 探针最小中继：17,085 req/s @16 并发，28,346 @64 并发 |
-| `gateway-desktop` 单 AOT 文件（all-in-one，内嵌压缩 `gateway`） | ≤ 45MB | AwAUI 空壳 AOT 11.92MB（不含网关）；含载荷体积待 M4 实测（预估 18–22MB） |
+| `keywing-desktop` 单 AOT 文件（all-in-one，内嵌压缩 `keywing`） | ≤ 45MB | AwAUI 空壳 AOT 11.92MB（不含网关）；含载荷体积待 M4 实测（预估 18–22MB） |
 | 桌面 UI RSS（软件渲染） | ≤ 50MB | AwAUI 空壳探针 26.4MB（PSS 21.5MB，匿名 8.6MB）；M0 三页探针复测，完整 7 页 M4 复测 |
 | 双进程同时运行总 RSS | ≤ 80MB | 22.1MB 网关 + 26–35MB UI（AwAUI）≈ 48–57MB，M4 实测 |
 | UI + 网关同进程（`--embedded` 可选） | ≤ 70MB | 预估 48–57MB（AwAUI，M4 实测） |
@@ -158,7 +161,7 @@
 ### 2.4 约束与假设
 
 - 技术栈固定：.NET 11（本机 SDK 11.0.101）、AwAUI 0.4.2（桌面端唯一 UI 栈）、NativeAOT、无 WebView。
-- 分发形态：双进程 + 单 AOT 文件（all-in-one：`gateway-desktop` 内嵌压缩的 `gateway`，运行时释放并 spawn）；独立 `gateway` 单文件仍作为无头与 CLI 发布物。
+- 分发形态：双进程 + 单 AOT 文件（all-in-one：`keywing-desktop` 内嵌压缩的 `keywing`，运行时释放并 spawn）；独立 `keywing` 单文件仍作为无头与 CLI 发布物。
 - 平台：Linux x64/arm64、Windows x64、macOS arm64/x64。
 - 单用户、默认只监听 `127.0.0.1`（默认端口 8787，避开 magpie 的 3425 和 CCR 的 3456）。
 - 开源许可 MIT，无遥测。
@@ -173,7 +176,7 @@
 | 协议与流式 | 自研 IR 与四个 codec（Chat、Responses、Anthropic、Gemini）；BCL `System.Net.ServerSentEvents.SseParser` | 同协议直通 + 顶层 JSON 扫描（`Utf8JsonReader`）；SSE 解析与合成 |
 | JSON | `System.Text.Json` + 源生成 `JsonSerializerContext`（按程序集注册） | 配置、用量、控制 API DTO；AOT 友好 |
 | 请求体压缩 | BCL `GZipStream`（gzip/x-gzip）；`ZstdSharp.Port` 0.9.1（MIT，纯托管，AOT 探针 +0.51MB、无 `.so`） | 解压后上限 `maxBodyBytes` 防解压炸弹；`dcz` 等 415 |
-| 存储 | JSON / JSONL：`config.json`、`state.json`、`usage.jsonl`（轮转 5×50MB）、`runtime.json`、`control.token`、`gateway.log` | 不引入 SQLite（AOT 会带出 `libe_sqlite3.so`）；内存索引聚合 |
+| 存储 | JSON / JSONL：`config.json`、`state.json`、`usage.jsonl`（轮转 5×50MB）、`runtime.json`、`control.token`、`keywing.log` | 不引入 SQLite（AOT 会带出 `libe_sqlite3.so`）；内存索引聚合 |
 | 网关 CLI | `System.CommandLine` 3.0.1（MIT，Microsoft 官方，无传递依赖，`net10.0` 目标，核心包带 trim/AOT 标注） | 子命令 `serve`、`status`、`provider`、`route`、`usage`、`models`、`reload`、`ui`、`version`、`doctor`；自动 `--help`、参数校验与 shell 补全；业务退出码 0–4 由处理器返回；只用核心 `Command`/`Option<T>` + 显式 `SetAction`，不使用 NamingConventionBinder / DragonFruit / Rendering 等反射绑定扩展 |
 | 日志 | `Microsoft.Extensions.Logging`（Kestrel 共享框架内）+ `LoggerMessage` 源生成 + 自研 JSON Lines 文件 sink | 零额外包；热路径零装箱；字段白名单见 11.4 |
 | 并发与队列 | BCL `SemaphoreSlim`、`System.Threading.Channels`（有界队列）、`CancellationTokenSource` 超时组合 | 全局/每 Key 并发、10s 排队等待、背压与优雅关闭 |
@@ -185,7 +188,7 @@
 | 桌面平台服务 | `Platform.Tray`、`Platform.Files`、`Platform.Dialogs`、`Platform.Launcher`、`Platform.Clipboard`、`Platform.Notifications`、`Platform.Preferences`、`Platform.HotKeys`（均带 `IsSupported` 判断） | 托盘、导入导出文件、打开配置目录、剪贴板、全局快捷键、偏好 |
 | 图标与图表 | 原型内嵌的 Fluent UI System Icons SVG 封装为组件（`<Svg Document>`）；`AwAUI.Charts`（Line/Bar 等 6 种矢量图）+ `DrawingSurface` 自绘热力图与悬停提示 | 不依赖 Lucide 图标风格，保持 Windows 11 视觉统一 |
 | 本地化与格式化 | 自研轻量资源表（`Strings.zh-CN.json` / `Strings.en.json`，源生成 JSON 反序列化 + 静态访问器）；显式日期/数字模式 | 运行期切换 zh-CN/en；在 `InvariantGlobalization=true` 下不依赖 ICU；不使用 `ResourceManager` 反射查找 |
-| 桌面包与分发 | 单 AOT 文件（`gateway-desktop`）内嵌网关载荷（payload trailer，Brotli 压缩的 `gateway` + SHA-256 清单）；`SizeOptimized` 发布预设 | 载荷布局、释放路径与校验规则统一见 10.3，AOT 依据见 2.6；macOS 为 `.app` bundle（内含单个 AOT 可执行文件） |
+| 桌面包与分发 | 单 AOT 文件（`keywing-desktop`）内嵌网关载荷（payload trailer，Brotli 压缩的 `keywing` + SHA-256 清单）；`SizeOptimized` 发布预设 | 载荷布局、释放路径与校验规则统一见 10.3，AOT 依据见 2.6；macOS 为 `.app` bundle（内含单个 AOT 可执行文件） |
 | 构建工具 | .NET SDK 11.0.101、MSBuild、Central Package Management（`Directory.Packages.props` 精确锁版本 + `RestorePackagesWithLockFile`）、`Directory.Build.props`、`EnableAotAnalyzer`、`EnableTrimAnalyzer`、`IsAotCompatible`、`VerifyReferenceAotCompatibility`、`TreatWarningsAsErrors`、`Deterministic`、`ContinuousIntegrationBuild` | 每个 OS 在对应 CI runner 上原生发布；`dotnet list package --vulnerable` 门禁；IL2xxx/IL3xxx/IL3058 视为错误（2.6） |
 | 测试 | TUnit 1.96.0（编译期源生成测试发现、Microsoft.Testing.Platform 运行器、默认并行、原生 NativeAOT 兼容）；按需 `TUnit.Mocks` 1.96.0（源生成 AOT 兼容 mock）；BenchmarkDotNet 0.15.8（`--runtimes nativeaot` 生成并运行 NativeAOT 基准进程，0.13.2 起支持）；`AwAUI.Headless` 0.4.2 交互与布局测试 | 测试工程 `PublishAot=true` 原生发布；集成测试直接启动 Kestrel 端点 + `HttpClient`；属性测试用 TUnit 数据驱动 + 自研确定性生成器（固定种子、零反射）；golden 协议对快照、混沌注入、CI 100 次启动浸泡与内存采样；AOT 警告为 0 纳入门禁 |
 | 质量与安全 | `dotnet format` / `.editorconfig`、AOT analyzer、GitHub Actions 三平台矩阵、`SHA256SUMS`、可选代码签名与 macOS 公证、MIT 许可 | 发布物附 `THIRD_PARTY_NOTICES`；无遥测 |
@@ -238,7 +241,7 @@
 **备选：**
 
 - A. 单进程：AwAUI 窗口 + Kestrel 网关同进程
-- B. 双进程 + 单 AOT 文件（all-in-one）：`gateway` 守护进程常驻，`gateway-desktop` 按需启动；桌面单文件内嵌压缩的 `gateway`，首次运行释放后 spawn
+- B. 双进程 + 单 AOT 文件（all-in-one）：`keywing` 守护进程常驻，`keywing-desktop` 按需启动；桌面单文件内嵌压缩的 `keywing`，首次运行释放后 spawn
 - C. 三进程：守护进程 + UI + 独立托盘进程
 
 **实测（同一台机器，软件渲染）：**
@@ -255,7 +258,7 @@
 - 核心论据是生命周期与故障域隔离：Agent 请求长期在跑，用户关掉控制台后网关必须继续服务；UI 关闭释放整个桌面进程（AwAUI 空壳 26.4MB、完整界面预估 26–35MB），常驻回到约 22MB 的网关。UI 崩溃、GPU 驱动异常或桌面升级不会中断在途请求；网关异常也不会连带杀掉桌面。
 - 内存论据：AwAUI 空壳 26.4MB，完整 7 页界面预估 26–35MB，合并 Kestrel 后同进程约 48–57MB（M4 实测），已逼近 50MB 预算上限，且常驻内存随页面复杂度波动；双进程的常驻只是一个约 22MB 的网关，余量留给在途流与 Responses 历史。
 - 双进程额外成本是控制 API + token + 子进程生命周期管理（约 300 行）；换来的还有同一控制面可被 CLI、桌面、未来 TUI/Web/LAN 复用，网关可无头部署。
-- 单 AOT 文件（all-in-one）解决双进程的体验成本：用户只下载一个 `gateway-desktop`，内嵌的压缩 `gateway` 在首次运行/升级时释放到缓存目录、校验 SHA-256 后 spawn 为独立进程；两个运行时进程在系统里保持隔离。独立 `gateway` 单文件仍作为无头与 CLI 发布物，同时作为构建输入。
+- 单 AOT 文件（all-in-one）解决双进程的体验成本：用户只下载一个 `keywing-desktop`，内嵌的压缩 `keywing` 在首次运行/升级时释放到缓存目录、校验 SHA-256 后 spawn 为独立进程；两个运行时进程在系统里保持隔离。独立 `keywing` 单文件仍作为无头与 CLI 发布物，同时作为构建输入。
 - C 需要额外托盘进程与常驻内存；AwAUI `Platform.Tray` 已可在桌面进程内提供托盘，v1 不拆第三个进程。
 
 **结论：B 为默认（双进程 + 单 AOT 文件内嵌网关分发）；A 保留为 `--embedded` 可选模式；C 推迟。**
@@ -334,15 +337,15 @@ Buffering ──(首内容)──▶ Committed ──(Done/Stop)──▶ Finish
 
 **运行时规则（实现细节统一见 10.3）：**
 
-- 桌面优先使用同目录外部 `gateway`；否则按内嵌 SHA-256 清单释放到用户缓存目录并 spawn 独立 `gateway serve --detach`，双进程隔离照旧。
+- 桌面优先使用同目录外部 `keywing`；否则按内嵌 SHA-256 清单释放到用户缓存目录并 spawn 独立 `keywing serve --detach`，双进程隔离照旧。
 - `--embedded` 模式不走释放与 spawn，直接在桌面进程内运行网关服务。
-- 独立 `gateway` 单 AOT 文件仍作为发布物提供，用于服务器/容器/CLI 场景，并作为构建 all-in-one 的输入。
+- 独立 `keywing` 单 AOT 文件仍作为发布物提供，用于服务器/容器/CLI 场景，并作为构建 all-in-one 的输入。
 
 **结论：**
 
-- Linux / Windows：单个 all-in-one AOT 文件（`gateway-desktop` 内嵌压缩 `gateway`），运行时为两个进程。
-- macOS：单个 AOT 可执行文件放在 `.app` bundle 的 `Contents/MacOS/gateway-desktop`（bundle 内仅此一个可执行文件），签名公证；内嵌网关解压到用户缓存并 spawn。
-- 同时保留独立 `gateway` 单文件发布物；不提供额外原生库或伴随文件。
+- Linux / Windows：单个 all-in-one AOT 文件（`keywing-desktop` 内嵌压缩 `keywing`），运行时为两个进程。
+- macOS：单个 AOT 可执行文件放在 `.app` bundle 的 `Contents/MacOS/keywing-desktop`（bundle 内仅此一个可执行文件），签名公证；内嵌网关解压到用户缓存并 spawn。
+- 同时保留独立 `keywing` 单文件发布物；不提供额外原生库或伴随文件。
 
 ### 3.6 决策 6：渲染模式 —— Linux 默认软件渲染
 
@@ -366,7 +369,7 @@ Buffering ──(首内容)──▶ Committed ──(Done/Stop)──▶ Finish
 
 **结论：**
 
-- v1：Windows/macOS 用 `Platform.Tray` 提供打开控制台、网关状态与退出菜单；Linux 默认不做托盘，用户通过 `gateway ui` 或桌面快捷方式打开控制台（与 3.7 原策略一致），Linux 托盘可用 `Platform.Tray` 做实验开关，经目标发行版验证后再在 v1.x 开启。
+- v1：Windows/macOS 用 `Platform.Tray` 提供打开控制台、网关状态与退出菜单；Linux 默认不做托盘，用户通过 `keywing ui` 或桌面快捷方式打开控制台（与 3.7 原策略一致），Linux 托盘可用 `Platform.Tray` 做实验开关，经目标发行版验证后再在 v1.x 开启。
 - 关闭窗口默认退出桌面端（释放桌面进程），网关继续运行；最小化到托盘为可选项，界面提示其常驻内存代价。
 - v2：常驻托盘可下沉到守护进程或独立轻量进程，常驻仍为约 22MB。
 
@@ -404,9 +407,9 @@ Buffering ──(首内容)──▶ Committed ──(Done/Stop)──▶ Finish
 |---|---|
 | "为什么不直接一个进程，简单？" | 同进程会绑定生命周期：关窗即停网关、UI 崩溃带走网关流、桌面升级中断在途请求；AwAUI 同进程预估 48–57MB（22MB 网关 + 26–35MB UI，待 M4 实测）已逼近 50MB 预算，双进程常驻只有约 22MB 网关。双进程只多约 300 行控制 API/生命周期代码，保留 `--embedded` 给极简用户。 |
 | "JSONL 会不会慢？" | 本地单用户每天 <10 万行；追加写 O(1)，启动聚合 O(n) 在 100 万行内 <1 秒；查询走内存索引。SQLite 的查询优势在本场景用不上。 |
-| "单 AOT 文件释放内嵌网关会不会被杀软误报？" | AwAUI 路径无 `.so` 自解压，只释放内嵌的 `gateway` 二进制到用户缓存并校验 SHA-256；发布物做代码签名；同时提供独立 `gateway` + 桌面的分体模式与服务化安装作为替代。 |
+| "单 AOT 文件释放内嵌网关会不会被杀软误报？" | AwAUI 路径无 `.so` 自解压，只释放内嵌的 `keywing` 二进制到用户缓存并校验 SHA-256；发布物做代码签名；同时提供独立 `keywing` + 桌面的分体模式与服务化安装作为替代。 |
 | "AwAUI 软件渲染会不会卡？" | 仪表盘以列表、表单、图表为主；AwAUI 空壳在 Xvfb 软件渲染下 RSS 26.4MB、无 GPU 依赖；可切 GPU；M0 用真实三页与滚动列表实测帧率。 |
-| "为什么不做 Linux 托盘？" | AwAUI 有 `Platform.Tray`（含 Flatpak/Snap 声明）但 Linux 发行版仍要实测；常驻托盘还要算上桌面进程，网关 + 桌面合计 48–57MB（AwAUI，待测）仍可能超过 <50MB 目标。Linux 默认不做托盘，保留实验开关；用户可用 `gateway ui` 或桌面快捷方式。 |
+| "为什么不做 Linux 托盘？" | AwAUI 有 `Platform.Tray`（含 Flatpak/Snap 声明）但 Linux 发行版仍要实测；常驻托盘还要算上桌面进程，网关 + 桌面合计 48–57MB（AwAUI，待测）仍可能超过 <50MB 目标。Linux 默认不做托盘，保留实验开关；用户可用 `keywing ui` 或桌面快捷方式。 |
 | "为什么不做订阅？" | 厂商条款风险 + 上游随时封堵 + 架构复杂度上升一个量级；本方案定位 API Key 供应商。 |
 | "为什么不做 Agent 配置改写？" | 7.5MB 代码、每个 Agent 持续变化；第一版给配置片段即可，用户复制一次。 |
 | "为什么不用 Microsoft.Extensions.AI？" | 会丢 prompt cache / reasoning 签名 / service_tier 等语义，无法做保真转换。 |
@@ -427,7 +430,7 @@ Buffering ──(首内容)──▶ Committed ──(Done/Stop)──▶ Finish
 | 网关 CLI | `System.CommandLine` 3.0.1 | 官方 MIT、无传递依赖、自动帮助与补全、AOT 友好 | 多一个极小依赖，计入体积门限 |
 | 请求 ID | BCL UUIDv7（`Guid.CreateVersion7()`） | 时间有序、零自研代码 | 无 |
 | 测试框架 | TUnit 1.96.0 | 编译期源生成、原生 AOT、默认并行、断言信息可读 | 生态较新，按 TUnit 约定编写测试 |
-| 桌面打包 | 单 AOT 文件（内嵌压缩 gateway） | AwAUI 11.92MB 单文件、无 `.so`；ldd 仅 libc/libm | 首次运行释放内嵌网关；macOS 用 `.app` 单可执行文件 |
+| 桌面打包 | 单 AOT 文件（内嵌压缩 keywing） | AwAUI 11.92MB 单文件、无 `.so`；ldd 仅 libc/libm | 首次运行释放内嵌网关；macOS 用 `.app` 单可执行文件 |
 | 渲染 | Linux 默认软件渲染，可切 GPU | AwAUI 空壳 26.4MB（Xvfb 软件渲染） | GPU 路径与复杂动效待 M0 复测 |
 | 托盘 | Windows/macOS 托盘，Linux 默认关闭 | AwAUI `Platform.Tray`（IsSupported 探测） | Linux 常驻内存仍可能超过目标 |
 | 范围 | API Key only | 订阅有封号风险；Agent 接线 7.5MB | 少一部分用户想要的功能 |
@@ -438,7 +441,7 @@ Buffering ──(首内容)──▶ Committed ──(Done/Stop)──▶ Finish
 
 | 约束 | 方案如何满足 | 证据 |
 |---|---|---|
-| 单文件 | `gateway` 原生单 AOT 文件；`gateway-desktop` 单个 all-in-one AOT 文件（内嵌压缩 gateway） | 14.18MB；AwAUI 空壳 11.92MB（完整界面与内嵌后待 M4 实测） |
+| 单文件 | `keywing` 原生单 AOT 文件；`keywing-desktop` 单个 all-in-one AOT 文件（内嵌压缩 keywing） | 14.18MB；AwAUI 空壳 11.92MB（完整界面与内嵌后待 M4 实测） |
 | 零依赖 | NativeAOT 自包含运行时；AwAUI 无第三方原生 `.so`（ldd 仅 libc/libm）；无 Node/Bun | 网关与 AwAUI 探针可执行文件直接运行 |
 | 亚 50MB 常驻 | 常驻网关 22.1MB；桌面按需（AwAUI 空壳 26.4MB，完整界面待复测） | 实测 / 待 M4 |
 | .NET 11 | SDK 11.0.101，net11.0 | 网关与 AwAUI 0.4.2 探针均已编译运行 |
@@ -492,7 +495,7 @@ Claude Code / Codex / Gemini CLI / OpenCode / curl
    │  OpenAI Chat · OpenAI Responses · Anthropic Messages · Gemini
    ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ gateway（单 AOT 文件，Kestrel，常驻 ~22MB）                  │
+│ keywing（单 AOT 文件，Kestrel，常驻 ~22MB）                  │
 │                                                             │
 │  接入层   /v1/chat/completions  /v1/responses               │
 │           /v1/messages          /v1/messages/count_tokens   │
@@ -514,10 +517,10 @@ Claude Code / Codex / Gemini CLI / OpenCode / curl
         ▲ 控制 API（127.0.0.1 + token）
         │
 ┌─────────────────────────────────────────────────────────────┐
-│ gateway-desktop（AwAUI 0.4.2，按需启动，空壳 RSS 26.4MB）    │
+│ keywing-desktop（AwAUI 0.4.2，按需启动，空壳 RSS 26.4MB）    │
 │   Providers · Routing · Models · Usage · Quickstart · Lab   │
 │   Settings · Platform.Tray(Windows/macOS) · --embedded 可选  │
-│   单 AOT 文件内嵌 Brotli 压缩 gateway，释放后 spawn 独立进程 │
+│   单 AOT 文件内嵌 Brotli 压缩 keywing，释放后 spawn 独立进程 │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -525,11 +528,11 @@ Claude Code / Codex / Gemini CLI / OpenCode / curl
 
 | 模块 | 职责 | 依赖 |
 |---|---|---|
-| `Gateway.Core` | IR、四个 codec、SSE、路由、故障分类、上游客户端、用量、Responses 历史 | 无 ASP.NET、无 UI 框架 |
-| `Gateway.Contracts` | 控制 API DTO、`JsonSerializerContext` | 无 |
-| `Gateway.Server` | Kestrel 接入、控制 API、CLI、配置加载 | Core + Contracts |
-| `Gateway.Desktop` | AwAUI 视图（`.awaui`）、内嵌网关释放、进程生命周期、`Platform.*` 系统服务 | Contracts（HTTP 客户端） |
-| `Gateway.Desktop.Core` | 控制 API 客户端、状态与偏好模型 | Contracts |
+| `Keywing.Core` | IR、四个 codec、SSE、路由、故障分类、上游客户端、用量、Responses 历史 | 无 ASP.NET、无 UI 框架 |
+| `Keywing.Contracts` | 控制 API DTO、`JsonSerializerContext` | 无 |
+| `Keywing.Server` | Kestrel 接入、控制 API、CLI、配置加载 | Core + Contracts |
+| `Keywing.Desktop` | AwAUI 视图（`.awaui`）、内嵌网关释放、进程生命周期、`Platform.*` 系统服务 | Contracts（HTTP 客户端） |
+| `Keywing.Desktop.Core` | 控制 API 客户端、状态与偏好模型 | Contracts |
 
 规则：
 
@@ -543,10 +546,10 @@ Claude Code / Codex / Gemini CLI / OpenCode / curl
 
 | 形态 | 进程 | 适用场景 |
 |---|---|---|
-| 单文件桌面（默认） | `gateway-desktop`（内嵌并释放 `gateway`）+ `gateway serve` | 本机日常使用；用户只下载一个文件，运行时保持双进程隔离 |
-| 无头 | `gateway serve` 独立单文件 | 服务器、容器、后台常驻、CLI |
-| 一体（可选） | `gateway-desktop --embedded` 同进程 | 接受关窗即停网关的极简用户（预估 48–57MB，M4 实测） |
-| 分体（开发/高级） | `gateway-desktop` + 同目录独立 `gateway` | 开发调试、网关独立升级、系统服务托管 |
+| 单文件桌面（默认） | `keywing-desktop`（内嵌并释放 `keywing`）+ `keywing serve` | 本机日常使用；用户只下载一个文件，运行时保持双进程隔离 |
+| 无头 | `keywing serve` 独立单文件 | 服务器、容器、后台常驻、CLI |
+| 一体（可选） | `keywing-desktop --embedded` 同进程 | 接受关窗即停网关的极简用户（预估 48–57MB，M4 实测） |
+| 分体（开发/高级） | `keywing-desktop` + 同目录独立 `keywing` | 开发调试、网关独立升级、系统服务托管 |
 
 ### 4.4 请求生命周期（以 Claude Code → DeepSeek 为例）
 
@@ -584,7 +587,7 @@ Claude Code / Codex / Gemini CLI / OpenCode / curl
 ### 5.1 IR 定义
 
 ```csharp
-namespace Gateway.Core.Protocol;
+namespace Keywing.Core.Protocol;
 
 public enum ProtocolKind { Chat, Responses, Anthropic, Gemini }
 
@@ -752,7 +755,7 @@ v1 支持集（`M`=映射，`P`=同协议透传，`D`=跨协议丢弃并记录 d
 - 请求带 `anthropic-version` 头或 `x-api-key`，或 UA 为 `claude-code/*` → Anthropic 形态：
   `{"data":[{"type":"model","id":"...","display_name":"...","created_at":"...","context_window":200000,"max_input_tokens":200000,"max_output_tokens":8192,"reasoning":true,"reasoning_levels":["low","medium","high"]}],"has_more":false,"first_id":"...","last_id":"..."}`
 - 其他 → OpenAI 形态：
-  `{"object":"list","data":[{"id":"...","object":"model","type":"model","created":0,"owned_by":"gateway","display_name":"...","context_window":200000,"max_input_tokens":200000,"max_output_tokens":8192,"reasoning":true,"reasoning_levels":["low","medium","high"],"modalities":{"input":["text","image"],"output":["text"]}}]}`
+  `{"object":"list","data":[{"id":"...","object":"model","type":"model","created":0,"owned_by":"keywing","display_name":"...","context_window":200000,"max_input_tokens":200000,"max_output_tokens":8192,"reasoning":true,"reasoning_levels":["low","medium","high"],"modalities":{"input":["text","image"],"output":["text"]}}]}`
 - `/v1/models/{id...}` 支持多段 id（`vendor/model`、`group/...`）与别名；未知 → 404；
 - `?kind=` 接受 `chat`；v1 只提供 chat 模型，其他 kind 返回空列表。`?format=` 与 Codex 专用目录（`?client_version`、`/v1/codex/models`）列入 v1.1。
 
@@ -967,7 +970,7 @@ IR 事件流：`Start → (TextDelta | ThinkingDelta | ToolStart → ToolArgsDel
 | Anthropic | `x-api-key: <key>` 或 `Authorization: Bearer <key>` | 若启用客户端 Key，校验；否则忽略 |
 | OpenAI | `Authorization: Bearer <key>` | 同上 |
 | Gemini | `x-goog-api-key: <key>` 或 `?key=<key>` | 同上；`key` 查询参数不转发 |
-| 网关客户端 Key | `Authorization: Bearer gw-...` 或 `x-api-key: gw-...` | 校验哈希；通过后剥离，不转发上游 |
+| 网关客户端 Key | `Authorization: Bearer kw-...` 或 `x-api-key: kw-...` | 校验哈希；通过后剥离，不转发上游 |
 
 **出站鉴权（网关 → 供应商）：**
 
@@ -978,7 +981,7 @@ IR 事件流：`Start → (TextDelta | ThinkingDelta | ToolStart → ToolArgsDel
 | Gemini | `x-goog-api-key: <provider key>` | — |
 | 自定义 | `provider.headers`（如 OpenRouter 的 `HTTP-Referer`、`X-Title`） | — |
 
-禁止转发：客户端 `Authorization`、`x-api-key`、`x-goog-api-key`、`Cookie`、`Origin`、`Referer`、`Sec-Fetch-*`、`Content-Encoding`（解压后删除）、`Accept-Encoding`。`User-Agent` 设为 `gateway/<version>`（可配置为透传）。
+禁止转发：客户端 `Authorization`、`x-api-key`、`x-goog-api-key`、`Cookie`、`Origin`、`Referer`、`Sec-Fetch-*`、`Content-Encoding`（解压后删除）、`Accept-Encoding`。`User-Agent` 设为 `keywing/<version>`（可配置为透传）。
 
 请求头补充规则：
 
@@ -1175,7 +1178,7 @@ Active ──(规则命中)──▶ Resting(until) ──(到期)──▶ Acti
 - Key 被编辑（hash 变化）或手动重置时立即清除该 Key 的休息与认证阶梯；
 - `protocolMemo`（模型级协议选择）与 `widenedMaxTokens`（1h）不属休息状态，存内存，可选持久化；
 - 持久化：`state.json`（启动恢复）；时间用 UTC，单调时钟辅助；
-- 手动重置：CLI `gateway provider reset <id>` 或 UI 按钮；
+- 手动重置：CLI `keywing provider reset <id>` 或 UI 按钮；
 - 观察：`/api/status` 列出休息中的键与到期时间。
 
 ### 6.6 holdWriter 状态机与事件分类
@@ -1331,9 +1334,9 @@ new SocketsHttpHandler
 
 ### 8.1 目录与权限
 
-- Linux：`$XDG_CONFIG_HOME/gateway`（默认 `~/.config/gateway`）
-- macOS：`~/Library/Application Support/Gateway`
-- Windows：`%APPDATA%\Gateway`
+- Linux：`$XDG_CONFIG_HOME/keywing`（默认 `~/.config/keywing`）
+- macOS：`~/Library/Application Support/Keywing`
+- Windows：`%APPDATA%\Keywing`
 - 目录 0700，文件 0600。
 
 | 文件 | 内容 |
@@ -1343,8 +1346,8 @@ new SocketsHttpHandler
 | `state.json` | 休息状态、轮询计数 |
 | `control.token` | 控制 API token（32 字节随机） |
 | `runtime.json` | 实际端口、PID、版本、启动时间 |
-| `gateway.lock` | 单实例锁（PID + 启动时间） |
-| `gateway.log` | JSON lines 日志（10MB×3 轮转） |
+| `keywing.lock` | 单实例锁（PID + 启动时间） |
+| `keywing.log` | JSON lines 日志（10MB×3 轮转） |
 
 ### 8.2 config schema 与校验/迁移
 
@@ -1426,7 +1429,7 @@ new SocketsHttpHandler
 - 校验：启动时用源生成反序列化 + 手工规则校验（ID 唯一、URL 是 http/https、Key 非空、策略枚举合法、候选引用存在）；失败时拒绝启动并给出明确错误；
 - 迁移：`version` 字段；未知版本拒绝启动；迁移函数按版本链式执行；
 - 备份：写入前保留 `config.json.bak`；
-- 热重载：v1 不自动重载（避免中途变更导致不一致）；`gateway reload` 或 UI 保存后重启网关；或监听文件变化并原子替换（v1.1）。
+- 热重载：v1 不自动重载（避免中途变更导致不一致）；`keywing reload` 或 UI 保存后重启网关；或监听文件变化并原子替换（v1.1）。
 
 ### 8.3 usage schema 与聚合
 
@@ -1463,7 +1466,7 @@ new SocketsHttpHandler
 ### 8.5 崩溃安全与单实例
 
 - 原子写：临时文件 → fsync → rename；
-- 单实例：`gateway.lock` 写 PID + 启动时间；启动时检查 PID 是否存活，陈旧锁自动清理；
+- 单实例：`keywing.lock` 写 PID + 启动时间；启动时检查 PID 是否存活，陈旧锁自动清理；
 - 优雅关闭：SIGTERM/ctrl-c → 停止接受新连接 → 等待在途流（≤30s）→ 保存 state → 退出。
 
 ---
@@ -1496,29 +1499,29 @@ new SocketsHttpHandler
 - 拒绝带 `Origin` 头的 `/api/*` 请求（桌面端不发送 Origin；浏览器页面发起的请求会被拒绝，防 CSRF）；
 - `/v1/*` 同样拒绝带 `Origin` 或 `Sec-Fetch-*` 的浏览器请求（默认关；`allowBrowserOrigin` 可显式放开）；不发 CORS 头，`OPTIONS` 预检返回 403；
 - 校验 `Host` 为 loopback 或配置的监听地址（防 DNS rebinding）；
-- `/v1/*` 默认无客户端鉴权（本地单用户模型，任何本机进程可用）；配置 `clientKeys` 后强制 `Authorization: Bearer gw-...` 或 `x-api-key: gw-...`；
+- `/v1/*` 默认无客户端鉴权（本地单用户模型，任何本机进程可用）；配置 `clientKeys` 后强制 `Authorization: Bearer kw-...` 或 `x-api-key: kw-...`；
 - LAN 模式（v1.1）：显式 `--listen 0.0.0.0`，要求客户端 Key，打印警告，建议前置 TLS 反向代理。
 
 ### 9.3 CLI
 
 ```
-gateway serve [--listen 127.0.0.1:8787] [--config path] [--detach]
-gateway status
-gateway provider add|list|remove|test|reset
-gateway route list|set
-gateway usage [--today|--7d]
-gateway models
-gateway reload
-gateway ui
-gateway version
-gateway doctor          # 检查端口、权限、配置、模型连通性
+keywing serve [--listen 127.0.0.1:8787] [--config path] [--detach]
+keywing status
+keywing provider add|list|remove|test|reset
+keywing route list|set
+keywing usage [--today|--7d]
+keywing models
+keywing reload
+keywing ui
+keywing version
+keywing doctor          # 检查端口、权限、配置、模型连通性
 ```
 
-`--detach` 表示后台分离启动（由桌面端在附着失败或首启时使用）；`gateway-desktop --embedded` 是桌面端启动参数（单进程合一模式），不属于 `gateway` 二进制子命令。
+`--detach` 表示后台分离启动（由桌面端在附着失败或首启时使用）；`keywing-desktop --embedded` 是桌面端启动参数（单进程合一模式），不属于 `keywing` 二进制子命令。
 
 命令树、参数校验、`--help` 与 shell 补全由 `System.CommandLine` 3.0.1 提供；业务退出码：0 成功；1 一般错误（含命令解析错误）；2 配置错误；3 端口占用；4 鉴权失败。
 
-v1.1 可选：`gateway daemon install|start|stop|status`（systemd --user / launchd 服务化，把 `gateway serve` 托管为常驻服务；v1 由桌面端 spawn 并附着）。
+v1.1 可选：`keywing daemon install|start|stop|status`（systemd --user / launchd 服务化，把 `keywing serve` 托管为常驻服务；v1 由桌面端 spawn 并附着）。
 
 ### 9.4 runtime.json 与进程发现
 
@@ -1550,7 +1553,7 @@ v1.1 可选：`gateway daemon install|start|stop|status`（systemd --user / laun
 
 ### 10.2 生命周期
 
-- 启动：读 `runtime.json` → `GET /api/status` 健康检查 → 成功则附着；失败则定位网关：同目录外部 `gateway` 优先，否则校验并释放内嵌的压缩 `gateway` 到版本缓存目录，随后 spawn `gateway serve --detach` → 轮询等待（≤5s）→ 附着；
+- 启动：读 `runtime.json` → `GET /api/status` 健康检查 → 成功则附着；失败则定位网关：同目录外部 `keywing` 优先，否则校验并释放内嵌的压缩 `keywing` 到版本缓存目录，随后 spawn `keywing serve --detach` → 轮询等待（≤5s）→ 附着；
 - 版本握手：`/api/status` 返回网关版本；桌面版本更高时提示"网关版本较旧"；
 - 单实例：桌面用 AwAUI `UseSingleInstance()`（或锁文件）防多开；网关自身单实例锁由 `runtime.json` 与端口占用检测保证；
 - 关窗：默认退出 UI 进程（释放整个桌面进程，AwAUI 空壳 26.4MB、完整界面预估 26–35MB 待 M4），网关继续运行；Windows/macOS 可选最小化到托盘；
@@ -1560,17 +1563,17 @@ v1.1 可选：`gateway daemon install|start|stop|status`（systemd --user / laun
 
 ### 10.3 渲染与打包（AwAUI 0.4.2 + 单 AOT 文件）
 
-本节所称「内嵌网关」即可执行文件尾部载荷（payload trailer）中的 `gateway` 二进制。
+本节所称「内嵌网关」即可执行文件尾部载荷（payload trailer）中的 `keywing` 二进制。
 
 - 渲染：默认 GPU（Windows D3D11、macOS Metal、Linux GLES/Vulkan 可选）；Linux v1 默认软件渲染（启动参数 `--software` 或环境变量 `AWAUI_RENDERER=software`，按配置 `renderMode` 决定），GPU 不可用时自动软件回退；设置可切 GPU（重启桌面端生效）；
-- 桌面单 AOT 文件（Linux/Windows）：`gateway-desktop` 为单个 NativeAOT 可执行文件；Brotli 压缩的目标 RID `gateway` 二进制与 SHA-256 清单作为载荷追加在可执行文件尾部（payload trailer），不依赖 `Assembly.GetManifestResourceStream`/`ResourceManager`：
-  - trailer 布局：压缩载荷 + 256 字节清单（magic `GWTD`、清单格式版本、载荷偏移与长度、未压缩长度、gateway 版本、RID、SHA-256）；运行时用 `Environment.ProcessPath` 打开自身文件，先读尾部清单，校验 magic 与版本后按偏移读取载荷；
-  - 启动优先使用同目录外部 `gateway`（开发/高级用户）；否则释放内嵌网关到 `$XDG_CACHE_HOME/gateway/bin/<gatewayVersion>/<rid>/gateway`（Windows：`%LOCALAPPDATA%\Gateway\Cache\bin\<gatewayVersion>\<rid>\gateway.exe`），0700 目录、tmp + rename、Linux/macOS 0755、SHA-256 校验、拒绝符号链接，旧版本目录在下次启动时清理；
-  - 释放后 spawn `gateway serve --detach` 为独立进程，保持双进程隔离；桌面关闭后网关继续运行；
+- 桌面单 AOT 文件（Linux/Windows）：`keywing-desktop` 为单个 NativeAOT 可执行文件；Brotli 压缩的目标 RID `keywing` 二进制与 SHA-256 清单作为载荷追加在可执行文件尾部（payload trailer），不依赖 `Assembly.GetManifestResourceStream`/`ResourceManager`：
+  - trailer 布局：压缩载荷 + 256 字节清单（magic `KYWG`、清单格式版本、载荷偏移与长度、未压缩长度、keywing 版本、RID、SHA-256）；运行时用 `Environment.ProcessPath` 打开自身文件，先读尾部清单，校验 magic 与版本后按偏移读取载荷；
+  - 启动优先使用同目录外部 `keywing`（开发/高级用户）；否则释放内嵌网关到 `$XDG_CACHE_HOME/keywing/bin/<keywingVersion>/<rid>/keywing`（Windows：`%LOCALAPPDATA%\Keywing\Cache\bin\<keywingVersion>\<rid>\keywing.exe`），0700 目录、tmp + rename、Linux/macOS 0755、SHA-256 校验、拒绝符号链接，旧版本目录在下次启动时清理；
+  - 释放后 spawn `keywing serve --detach` 为独立进程，保持双进程隔离；桌面关闭后网关继续运行；
   - 缓存命中且哈希一致时不重复释放，冷启动不额外解压；
-  - 追加载荷后再做代码签名与公证（macOS 签名覆盖最终可执行文件）；打包脚本断言 trailer magic、长度与 SHA-256，`gateway doctor` 可复验；
-- macOS：`.app` bundle，`Contents/MacOS/gateway-desktop` 为单个 AOT 可执行文件（bundle 内不附带第二个可执行文件），签名并公证；内嵌网关同样释放到 `~/Library/Caches/Gateway/bin/<gatewayVersion>/<rid>/gateway` 后 spawn；
-- 独立 `gateway` 单 AOT 文件作为独立发布物（服务器/容器/CLI），并作为 all-in-one 构建的输入；
+  - 追加载荷后再做代码签名与公证（macOS 签名覆盖最终可执行文件）；打包脚本断言 trailer magic、长度与 SHA-256，`keywing doctor` 可复验；
+- macOS：`.app` bundle，`Contents/MacOS/keywing-desktop` 为单个 AOT 可执行文件（bundle 内不附带第二个可执行文件），签名并公证；内嵌网关同样释放到 `~/Library/Caches/Keywing/bin/<keywingVersion>/<rid>/keywing` 后 spawn；
+- 独立 `keywing` 单 AOT 文件作为独立发布物（服务器/容器/CLI），并作为 all-in-one 构建的输入；
 - `--embedded` 可选模式：不释放内嵌网关，直接在桌面进程内启动网关服务（接受关窗即停网关）。
 
 ### 10.4 托盘
@@ -1594,7 +1597,7 @@ v1.1 可选：`gateway daemon install|start|stop|status`（systemd --user / laun
 
 | 威胁 | 场景 | 影响 | 对策 |
 |---|---|---|---|
-| 本地恶意进程读取密钥 | 同机其他用户/程序读 `~/.config/gateway` | Key 泄漏 | 目录 0700、文件 0600；v1.1 可选 OS 密钥链（DPAPI/Keychain/libsecret） |
+| 本地恶意进程读取密钥 | 同机其他用户/程序读 `~/.config/keywing` | Key 泄漏 | 目录 0700、文件 0600；v1.1 可选 OS 密钥链（DPAPI/Keychain/libsecret） |
 | 浏览器页面攻击本地网关 | 网页向 `127.0.0.1:8787` 发请求（CSRF / DNS rebinding） | 修改配置 / 消耗额度 | `/api/*` 需 Bearer token + 拒绝带 `Origin` 的请求 + 校验 `Host` 为 loopback；`/v1/*` 同样拒绝 `Origin`/`Sec-Fetch-*`，不发 CORS，可启用客户端 Key |
 | 浏览器页面滥用 `/v1/*` | 网页向本地 `/v1/chat/completions` 发 POST | 额度被盗用 | `/v1/*` 拒绝 `Origin`/`Sec-Fetch-*`；`OPTIONS` 预检 403；`clientKeys` 可选强制鉴权 |
 | gzip/zstd 解压炸弹 | 小体积压缩体解压出巨量数据 | OOM | 解压后总量上限 `maxBodyBytes`（默认 64MB），zstd 解码器内存上限同值，超限 413 |
@@ -1605,7 +1608,7 @@ v1.1 可选：`gateway daemon install|start|stop|status`（systemd --user / laun
 | 局域网暴露 | 用户 `--listen 0.0.0.0` 后忘记鉴权 | 任意人用额度 | 默认只监听 loopback；LAN 必须显式开启 + 客户端 Key + 启动警告 |
 | 日志泄漏密钥 | 错误日志/调试日志打印 `Authorization` | Key 泄漏 | 统一脱敏：`Authorization`、`x-api-key`、`x-goog-api-key`、`?key=`、Cookie；禁止记录请求体（默认） |
 | 请求内容泄漏 | 用量日志记录 prompt | 隐私 | 默认只记元数据与 token；`requestLog` 显式开启且限大小 |
-| 内嵌网关缓存篡改 | 其他程序替换缓存目录中的 `gateway` 可执行文件 | 代码执行 | 目录 0700；释放时校验 SHA-256 与大小；tmp + rename；拒绝符号链接；只执行本应用版本目录下的文件 |
+| 内嵌网关缓存篡改 | 其他程序替换缓存目录中的 `keywing` 可执行文件 | 代码执行 | 目录 0700；释放时校验 SHA-256 与大小；tmp + rename；拒绝符号链接；只执行本应用版本目录下的文件 |
 | SSRF | 客户端给图片 URL，网关主动下载 | 访问内网 | 不主动下载 URL；目标不支持 URL 时报错/丢弃；可选白名单 |
 | 资源耗尽 | 超大请求体、慢客户端、海量并发 | OOM/拒绝服务 | 64MB body 上限（可配）、8MB hold 上限、事件/累计流上限、并发上限、超时、背压 |
 | 上游回显 Key | 错误消息含 Key | Key 泄漏 | 响应错误脱敏后再返回客户端 |
@@ -1616,7 +1619,7 @@ v1.1 可选：`gateway daemon install|start|stop|status`（systemd --user / laun
 
 - 配置目录 0700，所有文件 0600（Windows 用用户 ACL）；
 - 控制 token：32 字节随机（Base64URL），首次启动生成；`/api/token/rotate` 轮换；
-- 客户端 Key（可选）：`gw-` 前缀 + 32 字节随机；只存哈希（SHA-256）在 `config.json`，明文只显示一次；
+- 客户端 Key（可选）：`kw-` 前缀 + 32 字节随机；只存哈希（SHA-256）在 `config.json`，明文只显示一次；
 - 供应商 Key：v1 明文存 0600 文件；导出默认脱敏；v1.1 支持 OS 密钥链；
 - 备份与导入：`config.json.bak`；导入前校验并保留旧文件。
 
@@ -1688,11 +1691,11 @@ v1.1 可选：`gateway daemon install|start|stop|status`（systemd --user / laun
 
 ## 13. 可观测性
 
-- `gateway.log`：JSON lines（ts、level、msg、req、provider、model、durationMs、err）；
+- `keywing.log`：JSON lines（ts、level、msg、req、provider、model、durationMs、err）；
 - `usage.jsonl`：每请求一行（8.3）；
 - `/api/status`：版本、uptime、listen、active、rests、requestsTotal、failoversTotal、errorsTotal；
 - `/healthz`：`{"ok":true}`；
-- 请求 ID：UUIDv7（`Guid.CreateVersion7()`），响应头 `X-Gateway-Request-Id`（可选返回）；
+- 请求 ID：UUIDv7（`Guid.CreateVersion7()`），响应头 `X-Keywing-Request-Id`（可选返回）；
 - 可选 `/metrics`（Prometheus 文本格式，v1.1）；
 - 不做分布式追踪（本地单机，桌面与网关两进程同机；后续可接 OpenTelemetry）。
 
@@ -1701,11 +1704,11 @@ v1.1 可选：`gateway daemon install|start|stop|status`（systemd --user / laun
 ## 14. 项目结构
 
 ```
-Gateway.slnx
+Keywing.slnx
 Directory.Build.props            # 统一 TFM、AOT、警告即错误
 Directory.Packages.props         # 中央包管理
 src/
-  Gateway.Core/
+  Keywing.Core/
     Protocol/
       Ir.cs
       ChatCodec.cs
@@ -1738,10 +1741,10 @@ src/
       Catalog.cs
     Control/
       ControlHandlers.cs
-  Gateway.Contracts/
+  Keywing.Contracts/
     ApiDtos.cs
     ContractsJsonContext.cs
-  Gateway.Server/
+  Keywing.Server/
     Program.cs                   # System.CommandLine 根命令与 serve/status/provider/route/usage/models/reload/ui/version/doctor 子命令
     Endpoints/
       OpenAiEndpoints.cs
@@ -1753,7 +1756,7 @@ src/
       ControlEndpoints.cs
     RouteTable.cs                # 5.18 路由表（别名、查询、路径模型、尾部斜杠）
     RequestDecoding.cs           # gzip/zstd 解压、Content-Type、大小与读空闲限制
-  Gateway.Desktop/
+  Keywing.Desktop/
     Program.cs                   # AwAppBuilder + WindowOptions + 渲染/主题
     Shell.awaui                  # 标题栏、侧导航、状态栏、命令面板
     Pages/
@@ -1768,20 +1771,20 @@ src/
     Icons/FluentIcons.cs         # 官方 Fluent UI System Icons SVG 组件封装
     EmbeddedGateway.cs           # 读取可执行文件尾部载荷（payload trailer）、释放、SHA-256 校验、路径定位
     GatewayProcess.cs            # 双进程生命周期：runtime.json、健康检查、spawn/attach、--embedded
-  Gateway.Desktop.Core/
+  Keywing.Desktop.Core/
     ControlClient/               # 控制 API 客户端（token、healthz、providers/routes/usage/config）
     Models/                      # 与 Contracts 对应的展示模型
     Preferences/                 # 主题、材质、渲染模式、语言、导航折叠等本地偏好
 tests/
-  Gateway.Core.Tests/
+  Keywing.Core.Tests/
     Golden/
     Failover/
     Protocol/
-  Gateway.Server.Tests/
-  Gateway.Desktop.Core.Tests/
-  Gateway.Desktop.Tests/         # TUnit + AwAUI.Headless：键盘/焦点/列表虚拟化/表单/状态切换
+  Keywing.Server.Tests/
+  Keywing.Desktop.Core.Tests/
+  Keywing.Desktop.Tests/         # TUnit + AwAUI.Headless：键盘/焦点/列表虚拟化/表单/状态切换
 benchmarks/
-  Gateway.Benchmarks/            # BenchmarkDotNet（--runtimes nativeaot）：IR 解析/编码、SSE、JSON 顶层扫描
+  Keywing.Benchmarks/            # BenchmarkDotNet（--runtimes nativeaot）：IR 解析/编码、SSE、JSON 顶层扫描
 ```
 
 关键 csproj 设置：
@@ -1802,7 +1805,7 @@ benchmarks/
 <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
 ```
 
-`Gateway.Server.csproj` 引用 `System.CommandLine` 3.0.1（其余网关依赖来自共享框架与 BCL）。测试工程统一引用 `TUnit` 1.96.0（Microsoft.Testing.Platform 可执行测试工程，支持 `PublishAot=true` 原生发布，断言用 `TUnit.Assertions`）；`Gateway.Desktop.Tests` 另引 `AwAUI.Headless` 0.4.2。`Gateway.Desktop.csproj` 引用（版本在 `Directory.Packages.props` 精确锁定）：
+`Keywing.Server.csproj` 引用 `System.CommandLine` 3.0.1（其余网关依赖来自共享框架与 BCL）。测试工程统一引用 `TUnit` 1.96.0（Microsoft.Testing.Platform 可执行测试工程，支持 `PublishAot=true` 原生发布，断言用 `TUnit.Assertions`）；`Keywing.Desktop.Tests` 另引 `AwAUI.Headless` 0.4.2。`Keywing.Desktop.csproj` 引用（版本在 `Directory.Packages.props` 精确锁定）：
 
 ```xml
 <PackageReference Include="AwAUI.Desktop.App" Version="0.4.2" />
@@ -1817,18 +1820,18 @@ benchmarks/
 
 ```bash
 # 1) 无头网关（单 AOT 文件，同时作为内嵌输入与独立无头发布物）
-dotnet publish src/Gateway.Server -c Release -r linux-x64 -o artifacts/gateway \
+dotnet publish src/Keywing.Server -c Release -r linux-x64 -o artifacts/keywing \
   -p:PublishAot=true -p:StripSymbols=true
 
 # 2) 桌面端 AOT 单文件（此时尚不含网关载荷；Linux v1 默认软件渲染，GPU 路径去掉 -p:AwAUIGpuRenderer=false）
-dotnet publish src/Gateway.Desktop -c Release -r linux-x64 -o dist \
+dotnet publish src/Keywing.Desktop -c Release -r linux-x64 -o dist \
   -p:PublishAot=true -p:SizeOptimized=true -p:AwAUIGpuRenderer=false
 
-# 3) 追加载荷：压缩网关并生成 SHA-256 清单，作为可执行文件尾部载荷（payload trailer）追加到 dist/gateway-desktop
+# 3) 追加载荷：压缩网关并生成 SHA-256 清单，作为可执行文件尾部载荷（payload trailer）追加到 dist/keywing-desktop
 #    由 build/pack 脚本或 AfterTargets="Publish" 的 MSBuild target 完成，随后断言 trailer magic、长度与 SHA-256
-#    产出 gateway.linux-x64.bin.br 与尾部 256 字节清单
+#    产出 keywing.linux-x64.bin.br 与尾部 256 字节清单
 
-# macOS：放入 .app 的 Contents/MacOS/gateway-desktop 并追加载荷后，再签名与公证
+# macOS：放入 .app 的 Contents/MacOS/keywing-desktop 并追加载荷后，再签名与公证
 ```
 
 ---
@@ -1904,7 +1907,7 @@ dotnet publish src/Gateway.Desktop -c Release -r linux-x64 -o dist \
 在 CI（可选、需真实 Key）或本地脚本中：
 
 - **Claude Code**：`ANTHROPIC_BASE_URL=http://127.0.0.1:8787`，`ANTHROPIC_AUTH_TOKEN=...`；验证流式、工具调用、`/v1/models` 发现（`CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`）、`count_tokens`、`[1m]` 模型后缀、usage 不翻倍（不提前压缩）；
-- **Codex**：`~/.codex/config.toml` 配置 `model_providers.gateway`（`base_url = "http://127.0.0.1:8787/v1"`，`wire_api = "responses"`）；验证 zstd 请求体、流式、工具与 custom 工具（apply_patch）、`store:false`、`include`、`/v1/responses/compact`；
+- **Codex**：`~/.codex/config.toml` 配置 `model_providers.keywing`（`base_url = "http://127.0.0.1:8787/v1"`，`wire_api = "responses"`）；验证 zstd 请求体、流式、工具与 custom 工具（apply_patch）、`store:false`、`include`、`/v1/responses/compact`；
 - **Gemini CLI**：`GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:8787`；验证 `:streamGenerateContent?alt=sse`、函数调用与并行顺序、`thoughtSignature`、stream 首错映射；
 - **OpenCode**：Chat 提供商配置；验证流式、工具与 gzip 请求体；
 - **Cursor（可选，v1.1 目标）**：验证 Responses 形状 body 发到 `/v1/chat/completions` 的改写与 flat custom 工具；
@@ -1918,9 +1921,9 @@ dotnet publish src/Gateway.Desktop -c Release -r linux-x64 -o dist \
 - CI 在 Ubuntu 22.04（glibc 2.35）、Windows Server 2022、macOS 14 上构建；
 - 测试工程以 TUnit 源生成模式发布 NativeAOT 测试二进制并运行核心套件，验证测试框架、断言与数据源在 AOT 下可用；
 - 发布输出 0 条 IL2xxx/IL3xxx/IL3058（`EnableAotAnalyzer` + `EnableTrimAnalyzer` + `VerifyReferenceAotCompatibility`，`TreatWarningsAsErrors=true`）；
-- 冒烟：`gateway --version`、启动、`curl /v1/models`、桌面在 Xvfb 下启动并写 ready；
+- 冒烟：`keywing --version`、启动、`curl /v1/models`、桌面在 Xvfb 下启动并写 ready；
 - 内嵌载荷 trailer：读取 magic/长度/SHA-256、释放并 spawn、`--embedded` 同进程三条路径均在 AOT 发布物上冒烟；
-- 检查发布物文件数（独立 gateway 1 个；桌面 all-in-one 1 个；macOS `.app` 内 1 个 AOT 可执行文件）；
+- 检查发布物文件数（独立 keywing 1 个；桌面 all-in-one 1 个；macOS `.app` 内 1 个 AOT 可执行文件）；
 - 检查二进制大小阈值（网关 ≤ 25MB；桌面 all-in-one ≤ 45MB），并核对内嵌网关 SHA-256 清单；
 - 检查 all-in-one 首启释放路径：缓存缺失/哈希不符时正确释放并可 spawn，缓存命中时不重复解压。
 
@@ -1955,11 +1958,11 @@ dotnet publish src/Gateway.Desktop -c Release -r linux-x64 -o dist \
 
 | 阶段 | 内容 | 验收 | 预估 |
 |---|---|---|---|
-| **M0** | 骨架、IR、Anthropic + Chat codec、同协议直通、单供应商、`System.CommandLine` 子命令骨架、`gateway serve`、config.json、`/v1/models`（OpenAI 形态）、路由表（裸别名、`/responses/compact` 占位）、gzip+zstd 请求体、baseUrl 归一（5.17）、`[1m]`/effort 模型名归一；**AwAUI 0.4.2 三页探针质量门禁（模型页、用量页、调试台）** | Claude Code → 网关 → Anthropic 兼容上游；Codex → OpenAI 兼容上游；OpenCode（gzip）跑通；网关 AOT 单文件发布；桌面三页探针 AOT 构建（未内嵌网关）达到 3.14 的体积、RSS、三材质、中文 IME、100 次启动门禁；AOT 发布 0 警告（IL2xxx/IL3xxx/IL3058） | 2–3 周 |
+| **M0** | 骨架、IR、Anthropic + Chat codec、同协议直通、单供应商、`System.CommandLine` 子命令骨架、`keywing serve`、config.json、`/v1/models`（OpenAI 形态）、路由表（裸别名、`/responses/compact` 占位）、gzip+zstd 请求体、baseUrl 归一（5.17）、`[1m]`/effort 模型名归一；**AwAUI 0.4.2 三页探针质量门禁（模型页、用量页、调试台）** | Claude Code → 网关 → Anthropic 兼容上游；Codex → OpenAI 兼容上游；OpenCode（gzip）跑通；网关 AOT 单文件发布；桌面三页探针 AOT 构建（未内嵌网关）达到 3.14 的体积、RSS、三材质、中文 IME、100 次启动门禁；AOT 发布 0 警告（IL2xxx/IL3xxx/IL3058） | 2–3 周 |
 | **M1** | Responses + Gemini codec、跨协议转换、工具调用与自定义工具、thinking、图片/PDF、SSE；停止原因与字段边界（5.20）；`/v1/responses/compact`；Anthropic 形态 `/v1/models` 与元数据 + Claude Code 发现；`count_tokens`；`previous_response_id` 历史；Gemini 路径模型、`:countTokens`、`/v1beta/models`、并行顺序；Anthropic `ping`；请求归一与错误码归一 | 12 个协议对 golden 测试；真实供应商回归；Claude Code 发现与 `[1m]` 可用；Codex compact/custom 工具可用 | 2–3 周 |
 | **M2** | 多 Key 候选池、holdWriter、24 条故障规则与 401 阶梯、重试配置、休息状态、会话粘性、上下文窗口、能力过滤、协议自适应、并发限制、流累计上限 | 混沌测试通过；重启恢复；附加延迟达标；吞吐 ≥ 5,000 req/s | 2 周 |
 | **M3** | 用量 JSONL、聚合、控制 API、CLI、token 鉴权 | 每请求可查；重启恢复；日志无密钥 | 1 周 |
-| **M4** | AwAUI 0.4.2 桌面端（Providers / Routing / Models / Usage / Quickstart / Lab / Settings 七页与弹窗）、进程生命周期、内嵌压缩 `gateway` 的单 AOT 文件释放/校验/spawn、托盘（Win/macOS）、Mica/MicaAlt/Acrylic 三材质 | all-in-one 单文件 ≤ 45MB；UI RSS ≤ 50MB；无 WebView；AOT 0 警告（IL2xxx/IL3xxx/IL3058）；M0 三页探针质量门禁通过 | 2 周 |
+| **M4** | AwAUI 0.4.2 桌面端（Providers / Routing / Models / Usage / Quickstart / Lab / Settings 七页与弹窗）、进程生命周期、内嵌压缩 `keywing` 的单 AOT 文件释放/校验/spawn、托盘（Win/macOS）、Mica/MicaAlt/Acrylic 三材质 | all-in-one 单文件 ≤ 45MB；UI RSS ≤ 50MB；无 WebView；AOT 0 警告（IL2xxx/IL3xxx/IL3058）；M0 三页探针质量门禁通过 | 2 周 |
 | **M5** | 打磨：导入导出、脱敏、LAN 模式、原生托盘、WebSocket Responses、自动更新、Docker 镜像 | — | 持续 |
 
 总计约 9–11 周（一名有经验的开发者 + AI 辅助）。M0/M1 是技术风险集中区，先用真实 Key 跑通 Claude Code 与 Codex 再继续。
@@ -1969,8 +1972,8 @@ dotnet publish src/Gateway.Desktop -c Release -r linux-x64 -o dist \
 - SemVer：`0.x` 迭代，`1.0` 以"四协议 + 故障转移 + 桌面端 + 配置稳定"为界；
 - `config.json` 带 `version`，破坏性变更走迁移；
 - CHANGELOG 按 Keep a Changelog；
-- 发布物：桌面主产物 `gateway-desktop-<version>-<os>-<arch>.<ext>`（all-in-one 单 AOT 文件，含该 RID 的压缩 `gateway` 尾部载荷；macOS 为 `.app`，内含单个 AOT 可执行文件）、可选独立 `gateway-<version>-<os>-<arch>` 单文件（无头/容器/CLI）、`SHA256SUMS`、`THIRD_PARTY_NOTICES`；
-- 可选交付：Docker 镜像（`scratch` + `gateway` 单文件，配置挂载 `/config`）、systemd user unit 示例、launchd plist 示例、`.desktop` 文件与图标。
+- 发布物：桌面主产物 `keywing-desktop-<version>-<os>-<arch>.<ext>`（all-in-one 单 AOT 文件，含该 RID 的压缩 `keywing` 尾部载荷；macOS 为 `.app`，内含单个 AOT 可执行文件）、可选独立 `keywing-<version>-<os>-<arch>` 单文件（无头/容器/CLI）、`SHA256SUMS`、`THIRD_PARTY_NOTICES`；
+- 可选交付：Docker 镜像（`scratch` + `keywing` 单文件，配置挂载 `/config`）、systemd user unit 示例、launchd plist 示例、`.desktop` 文件与图标。
 
 ### 16.3 发布检查单
 
@@ -2023,7 +2026,7 @@ dotnet publish src/Gateway.Desktop -c Release -r linux-x64 -o dist \
 | 上游无限输出/超长会话 | 低 | 中 | 单事件 64MB、累计 64MB/256MB/1GB 上限 |
 | ZstdSharp.Port 在 AOT 下的兼容性/体积 | 低 | 中 | 纯托管 MIT；AOT 探针通过（+0.51MiB、无原生 `.so`，附录 A）；流式解压基准与 ≤25MB 发布门限入 CI |
 | 浏览器类客户端被 Origin 防护拒绝 | 低 | 低 | 默认拒绝；`allowBrowserOrigin` 显式放开并写文档 |
-| 内嵌网关释放失败（缓存目录不可写、杀软拦截） | 低 | 中 | 优先使用同目录外部 `gateway`；失败时提示可改用 `--embedded` 同进程模式或手动放置 `gateway`；`gateway doctor` 诊断缓存与 SHA-256 |
+| 内嵌网关释放失败（缓存目录不可写、杀软拦截） | 低 | 中 | 优先使用同目录外部 `keywing`；失败时提示可改用 `--embedded` 同进程模式或手动放置 `keywing`；`keywing doctor` 诊断缓存与 SHA-256 |
 | 跨协议事件顺序错误（block/item/终止事件） | 中 | 高 | 5.16 顺序约束 + golden 快照 + 真实 Agent 冒烟 |
 | 上游新增字段/查询（如 `?beta=true`、新 beta 头） | 中 | 中 | 同协议透传保真 + 录放真实流量回归 |
 | baseUrl 约定差异（Anthropic 不带 `/v1`、GLM `/api/paas/v4` 等） | 中 | 中 | 按协议前缀约定（5.17）+ 附录 F 预设 + 归一测试 |
@@ -2053,10 +2056,10 @@ dotnet publish src/Gateway.Desktop -c Release -r linux-x64 -o dist \
 |---|---|---|
 | LAN 模式鉴权形态（Bearer vs mTLS） | 只做 Bearer `clientKeys`；TLS 由前置反向代理终止；不做 mTLS | 自签证书与证书轮换对本机工具过重；`listen` 非回环地址时若无 `clientKey` 拒绝启动，避免裸奔 |
 | 是否内置请求体脱敏 | v1 不做；v1.1 提供可选出站脱敏（正则表 + 响应还原），默认关闭 | 脱敏会改变请求语义并可能破坏工具调用 id；先保证协议保真 |
-| 是否提供 Docker 镜像 | 提供：`scratch` + 静态 `gateway` 单文件 + 挂载 `/config`；不提供桌面镜像 | 成本低（约 5 行 Dockerfile），服务端/CI 场景常用 |
+| 是否提供 Docker 镜像 | 提供：`scratch` + 静态 `keywing` 单文件 + 挂载 `/config`；不提供桌面镜像 | 成本低（约 5 行 Dockerfile），服务端/CI 场景常用 |
 | 价格表数据来源与更新频率 | 内置静态 `catalog.json` 随包发布，用户可在 `config.json` 覆盖单价；不联网拉取 | 无遥测、无外部依赖；发布节奏跟随版本 |
 | 托盘（v3.3 修订） | Windows/macOS 用 AwAUI `Platform.Tray`；Linux 默认不做常驻托盘，保留发行版验证开关；v2 托盘下沉守护进程 | `Platform.Tray` 统一封装托盘能力，无需手写平台互操作；Linux 需实测且托盘常驻会抬高常驻内存 |
-| （v3.3）进程模型与分发形态 | 双进程为默认，分发改为单 AOT 文件（all-in-one 内嵌 Brotli 压缩的 `gateway`，释放后 spawn 为独立进程）；独立 `gateway` 单文件保留给无头/CLI/容器；`--embedded` 可选同进程 | 常驻 22MB、关窗释放 UI、故障域隔离；all-in-one 让用户只需下载一个文件，释放内嵌网关不破坏双进程边界 |
+| （v3.3）进程模型与分发形态 | 双进程为默认，分发改为单 AOT 文件（all-in-one 内嵌 Brotli 压缩的 `keywing`，释放后 spawn 为独立进程）；独立 `keywing` 单文件保留给无头/CLI/容器；`--embedded` 可选同进程 | 常驻 22MB、关窗释放 UI、故障域隔离；all-in-one 让用户只需下载一个文件，释放内嵌网关不破坏双进程边界 |
 | （v3.4）桌面 UI 栈 | AwAUI 0.4.2 为唯一桌面栈；中央包管理精确锁版 + lock 文件 + M0 三页探针质量门禁 | 空壳 AOT 11.92MB、空闲 RSS 26.4MB、无第三方原生 `.so`、原生 Mica/MicaAlt/Acrylic 与 Fluent 控件、`Platform.Tray`、`AwAUI.Headless`；0.x 迭代风险用锁版、lock 文件与门禁控制（3.14） |
 | （v3.4）CLI 参数解析 | `System.CommandLine` 3.0.1（MIT，Microsoft 官方，无传递依赖） | 自动 `--help`、参数校验与 shell 补全，AOT 友好；业务退出码 0–4 由处理器返回；取代自研解析器 |
 | （v3.4）请求 ID | BCL UUIDv7（`Guid.CreateVersion7()`） | 时间有序、零自研代码，日志与用量天然按时间排序 |
@@ -2167,13 +2170,13 @@ dotnet publish src/Gateway.Desktop -c Release -r linux-x64 -o dist \
 
 ## 附录 E：Agent 接入配置示例
 
-本机默认端口 `127.0.0.1:8787`；启用 `clientKeys` 时把占位值替换为 `gw-...`。v1 不自动改写 Agent 配置文件，需手工复制；可用模型 id 以 `/v1/models` 返回为准。
+本机默认端口 `127.0.0.1:8787`；启用 `clientKeys` 时把占位值替换为 `kw-...`。v1 不自动改写 Agent 配置文件，需手工复制；可用模型 id 以 `/v1/models` 返回为准。
 
 **Claude Code：**
 
 ```bash
 export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
-export ANTHROPIC_AUTH_TOKEN=gw-...        # 未启用 clientKeys 时可填任意非空值
+export ANTHROPIC_AUTH_TOKEN=kw-...        # 未启用 clientKeys 时可填任意非空值
 export CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1   # 可选
 ```
 
@@ -2181,20 +2184,20 @@ export CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1   # 可选
 
 ```toml
 model = "claude-sonnet-4-5"   # 网关中的模型 id 或别名
-model_provider = "gateway"
+model_provider = "keywing"
 
-[model_providers.gateway]
-name = "gateway"
+[model_providers.keywing]
+name = "keywing"
 base_url = "http://127.0.0.1:8787/v1"
 wire_api = "responses"
-env_key = "GATEWAY_API_KEY"   # 未启用 clientKeys 时可填任意非空值
+env_key = "KEYWING_API_KEY"   # 未启用 clientKeys 时可填任意非空值
 ```
 
 **Gemini CLI：**
 
 ```bash
 export GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:8787
-export GEMINI_API_KEY=gw-...
+export GEMINI_API_KEY=kw-...
 ```
 
 **OpenCode（`opencode.json`）：**
@@ -2203,10 +2206,10 @@ export GEMINI_API_KEY=gw-...
 {
   "$schema": "https://opencode.ai/config.json",
   "provider": {
-    "gateway": {
+    "keywing": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "gateway",
-      "options": { "baseURL": "http://127.0.0.1:8787/v1", "apiKey": "gw-..." },
+      "name": "keywing",
+      "options": { "baseURL": "http://127.0.0.1:8787/v1", "apiKey": "kw-..." },
       "models": { "claude-sonnet-4-5": { "name": "claude-sonnet-4-5" } }
     }
   }

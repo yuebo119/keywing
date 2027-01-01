@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Gateway — Windows 11 Fluent 原型</title>
+<title>Keywing — Windows 11 Fluent 原型</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23005fb8'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h14' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
 <style>
 /* Fluent 2 tokens */
@@ -1532,12 +1532,12 @@ dialog.dialog::backdrop { background: rgba(10, 18, 32, 0.32); -webkit-backdrop-f
 </svg>
 <div class="backdrop" aria-hidden="true"></div>
 <div class="stage">
-  <div class="win" id="appWindow" role="application" aria-label="Gateway 本地 LLM 网关">
+  <div class="win" id="appWindow" role="application" aria-label="Keywing 本地 LLM 网关">
     <header class="titlebar">
       <button class="tb-btn" type="button" id="navToggle" aria-label="打开导航" aria-expanded="false" data-tip="导航" data-tip-pos="bottom"><svg class="ic" width="16" height="16"><use href="#i-menu"/></svg></button>
       <div class="titlebar-brand">
         <span class="app-tile"><svg class="ic" width="12" height="12"><use href="#i-routing-fill"/></svg></span>
-        <span class="titlebar-title">Gateway</span>
+        <span class="titlebar-title">Keywing</span>
         <span class="titlebar-sub">— 本地 LLM 网关</span>
       </div>
       <button class="titlebar-search" type="button" id="btnCmdk" aria-label="搜索与快速跳转" data-tip="快速跳转（Ctrl+K）" data-tip-pos="bottom"><svg class="ic" width="15" height="15"><use href="#i-s16-search"/></svg><span class="ts-label">搜索模型、路由、设置…</span><kbd>Ctrl K</kbd></button>
@@ -1556,7 +1556,7 @@ dialog.dialog::backdrop { background: rgba(10, 18, 32, 0.32); -webkit-backdrop-f
       <nav class="nav" id="nav" aria-label="主导航">
         <div class="nav-brand">
           <div class="brand-tile"><svg class="ic" width="18" height="18"><use href="#i-routing-fill"/></svg></div>
-          <div class="brand-text"><div class="brand-name">Gateway</div><div class="brand-sub">本地 LLM 网关</div></div>
+          <div class="brand-text"><div class="brand-name">Keywing</div><div class="brand-sub">本地 LLM 网关</div></div>
         </div>
         <div class="nav-scroll">
           <div class="nav-section">工作台</div>
@@ -1736,7 +1736,7 @@ dialog.dialog::backdrop { background: rgba(10, 18, 32, 0.32); -webkit-backdrop-f
                           <button class="icon-btn sm copy-btn" type="button" data-copy-block="qsCodeClaude" aria-label="复制 Claude Code 环境变量" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button>
                           <pre class="code-block" id="qsCodeClaude"><span class="c"># ~/.zshrc 或当前 shell</span>
 export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
-export ANTHROPIC_AUTH_TOKEN=gw-...        <span class="c"># 未启用 clientKeys 时可填任意非空值</span>
+export ANTHROPIC_AUTH_TOKEN=kw-...        <span class="c"># 未启用 clientKeys 时可填任意非空值</span>
 export CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1</pre>
                         </div>
                         <div class="helper-line">Claude Code 使用 <code class="mono">/v1/messages</code> 与 <code class="mono">/v1/messages/count_tokens</code>；开启模型发现后可列出 <code class="mono">/v1/models</code>。</div>
@@ -1746,13 +1746,13 @@ export CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1</pre>
                           <button class="icon-btn sm copy-btn" type="button" data-copy-block="qsCodeCodex" aria-label="复制 Codex 配置" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button>
                           <pre class="code-block" id="qsCodeCodex"><span class="c"># ~/.codex/config.toml</span>
 model = "claude-sonnet-4-5"   <span class="c"># 网关模型 id 或别名</span>
-model_provider = "gateway"
+model_provider = "keywing"
 
-[model_providers.gateway]
-name = "gateway"
+[model_providers.keywing]
+name = "keywing"
 base_url = "http://127.0.0.1:8787/v1"
 wire_api = "responses"
-env_key = "GATEWAY_API_KEY"   <span class="c"># 未启用 clientKeys 时可填任意非空值</span></pre>
+env_key = "KEYWING_API_KEY"   <span class="c"># 未启用 clientKeys 时可填任意非空值</span></pre>
                         </div>
                         <div class="helper-line">Codex 使用 Responses 协议；模型目录与 WebSocket 可选能力按方案 5.12 处理。</div>
                       </div>
@@ -1760,7 +1760,7 @@ env_key = "GATEWAY_API_KEY"   <span class="c"># 未启用 clientKeys 时可填�
                         <div class="code-shell">
                           <button class="icon-btn sm copy-btn" type="button" data-copy-block="qsCodeGemini" aria-label="复制 Gemini CLI 环境变量" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button>
                           <pre class="code-block" id="qsCodeGemini">export GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:8787
-export GEMINI_API_KEY=gw-...</pre>
+export GEMINI_API_KEY=kw-...</pre>
                         </div>
                         <div class="helper-line">Gemini CLI 走原生 <code class="mono">:streamGenerateContent</code> 流式路径；默认优先 native Gemini。</div>
                       </div>
@@ -1770,10 +1770,10 @@ export GEMINI_API_KEY=gw-...</pre>
                           <pre class="code-block" id="qsCodeOpenCode">{
   "$schema": "https://opencode.ai/config.json",
   "provider": {
-    "gateway": {
+    "keywing": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "gateway",
-      "options": { "baseURL": "http://127.0.0.1:8787/v1", "apiKey": "gw-..." },
+      "name": "keywing",
+      "options": { "baseURL": "http://127.0.0.1:8787/v1", "apiKey": "kw-..." },
       "models": { "claude-sonnet-4-5": { "name": "claude-sonnet-4-5" } }
     }
   }
@@ -1796,7 +1796,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
   -H 'anthropic-version: 2023-06-01' \
   -d '{"model":"claude-sonnet-4-5","max_tokens":64,"messages":[{"role":"user","content":"hi"}]}'</pre>
                         </div>
-                        <div class="helper-line">任意 OpenAI / Anthropic SDK 只需把 base URL 指向本机网关，鉴权头填 <code class="mono">gw-...</code> 或任意非空值。</div>
+                        <div class="helper-line">任意 OpenAI / Anthropic SDK 只需把 base URL 指向本机网关，鉴权头填 <code class="mono">kw-...</code> 或任意非空值。</div>
                       </div>
                       <details class="expander" style="margin-top:14px">
                         <summary><svg class="ic" width="14" height="14"><use href="#i-s16-chevron-right"/></svg>客户端兼容矩阵（方案 5.15）<span class="expander-hint">Claude Code · Codex · Gemini CLI · OpenCode · Cursor Agent · SDK</span></summary>
@@ -1825,7 +1825,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
                   <div class="quick-side">
                     <div class="card">
                       <div class="card-head"><h2 class="card-title">客户端 Key</h2></div>
-                      <div class="card-body"><p class="setting-help" style="max-width:none">当前未启用 <code class="mono">clientKeys</code>，<code class="mono">/v1/*</code> 仅对本机进程开放。启用后请把片段中的 <code class="mono">gw-...</code> 换成已生成的 Key。</p><button class="btn-link" type="button" id="qsOpenClientKeys" style="margin-top:8px">管理客户端 Key</button></div>
+                      <div class="card-body"><p class="setting-help" style="max-width:none">当前未启用 <code class="mono">clientKeys</code>，<code class="mono">/v1/*</code> 仅对本机进程开放。启用后请把片段中的 <code class="mono">kw-...</code> 换成已生成的 Key。</p><button class="btn-link" type="button" id="qsOpenClientKeys" style="margin-top:8px">管理客户端 Key</button></div>
                     </div>
                     <div class="card">
                       <div class="card-head"><h2 class="card-title">端口固定为 8787</h2></div>
@@ -1875,7 +1875,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
                     </div>
                     <div class="card">
                       <div class="card-head"><h2 class="card-title">需要排障？</h2></div>
-                      <div class="card-body"><p class="setting-help" style="max-width:none">状态卡可查看休息中的 Key、活跃请求与累计错误；设置页可运行 <code class="mono">gateway doctor</code> 并查看脱敏日志。</p><button class="btn-link" type="button" id="qsDocs" style="margin-top:8px">查看客户端接入示例</button></div>
+                      <div class="card-body"><p class="setting-help" style="max-width:none">状态卡可查看休息中的 Key、活跃请求与累计错误；设置页可运行 <code class="mono">keywing doctor</code> 并查看脱敏日志。</p><button class="btn-link" type="button" id="qsDocs" style="margin-top:8px">查看客户端接入示例</button></div>
                     </div>
                   </div>
                 </div>
@@ -2526,7 +2526,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
                       <span class="setting-icon"><svg class="ic" width="18" height="18"><use href="#i-key"/></svg></span>
                       <div class="setting-main">
                         <div class="setting-label">客户端 Key 鉴权</div>
-                        <div class="setting-help">启用后 <code class="mono">/v1/*</code> 必须携带 <code class="mono">Authorization: Bearer gw-...</code> 或 <code class="mono">x-api-key</code>；只保存 SHA-256 哈希，明文只显示一次。</div>
+                        <div class="setting-help">启用后 <code class="mono">/v1/*</code> 必须携带 <code class="mono">Authorization: Bearer kw-...</code> 或 <code class="mono">x-api-key</code>；只保存 SHA-256 哈希，明文只显示一次。</div>
                       </div>
                       <div class="setting-control"><span class="faint" style="font-size:12.5px" id="clientKeySummary">已配置 1 个</span><button class="btn" type="button" id="btnManageClientKeys">管理</button></div>
                     </div>
@@ -2643,7 +2643,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
                       <span class="setting-icon"><svg class="ic" width="18" height="18"><use href="#i-list"/></svg></span>
                       <div class="setting-main">
                         <div class="setting-label">日志级别</div>
-                        <div class="setting-help">日志为 JSON lines（<code class="mono">gateway.log</code>），字段白名单脱敏 Authorization、Cookie 与请求正文。</div>
+                        <div class="setting-help">日志为 JSON lines（<code class="mono">keywing.log</code>），字段白名单脱敏 Authorization、Cookie 与请求正文。</div>
                       </div>
                       <div class="setting-control">
                         <span class="select-wrap"><select class="select" id="setLogLevel" aria-label="日志级别">
@@ -2725,7 +2725,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
                       <span class="setting-icon"><svg class="ic" width="18" height="18"><use href="#i-restart"/></svg></span>
                       <div class="setting-main">
                         <div class="setting-label">开机自动启动</div>
-                        <div class="setting-help">登录后后台启动 <code class="mono">gateway serve</code>（无窗口）。</div>
+                        <div class="setting-help">登录后后台启动 <code class="mono">keywing serve</code>（无窗口）。</div>
                       </div>
                       <div class="setting-control"><button class="switch" type="button" id="setAutoStart" role="switch" aria-checked="false" aria-label="开机自动启动"></button></div>
                     </div>
@@ -2750,7 +2750,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
                     <div class="setting-row" data-search="运行诊断 doctor 端口 权限 连通性">
                       <span class="setting-icon"><svg class="ic" width="18" height="18"><use href="#i-bug"/></svg></span>
                       <div class="setting-main">
-                        <div class="setting-label">运行诊断（gateway doctor）</div>
+                        <div class="setting-label">运行诊断（keywing doctor）</div>
                         <div class="setting-help">检查端口占用、配置目录权限、<code class="mono">config.json</code> 校验、<code class="mono">usage.jsonl</code> 可写性、供应商连通性与控制 Token。</div>
                       </div>
                       <div class="setting-control"><button class="btn" type="button" id="btnDoctor"><svg class="ic" width="16" height="16"><use href="#i-play"/></svg>运行诊断</button></div>
@@ -2764,20 +2764,20 @@ curl -s http://127.0.0.1:8787/v1/messages \
                       <div class="setting-control"><button class="btn" type="button" id="btnReopenGuide">打开快速开始</button></div>
                     </div>
                     <details class="expander">
-                      <summary><svg class="ic" width="14" height="14"><use href="#i-s16-chevron-right"/></svg>命令行工具<span class="expander-hint">gateway serve · status · provider · route · usage · models · reload · ui · version · doctor</span></summary>
+                      <summary><svg class="ic" width="14" height="14"><use href="#i-s16-chevron-right"/></svg>命令行工具<span class="expander-hint">keywing serve · status · provider · route · usage · models · reload · ui · version · doctor</span></summary>
                       <div class="expander-body">
                         <div class="cli-list">
-                          <div class="cli-row"><code>gateway serve [--listen 127.0.0.1:8787] [--config path] [--embedded]</code><button class="icon-btn sm" type="button" data-copy-text="gateway serve --listen 127.0.0.1:8787" aria-label="复制 gateway serve" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
-                          <div class="cli-row"><code>gateway status</code><button class="icon-btn sm" type="button" data-copy-text="gateway status" aria-label="复制 gateway status" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
-                          <div class="cli-row"><code>gateway provider add|list|remove|test|reset</code><button class="icon-btn sm" type="button" data-copy-text="gateway provider list" aria-label="复制 gateway provider" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
-                          <div class="cli-row"><code>gateway route list|set</code><button class="icon-btn sm" type="button" data-copy-text="gateway route list" aria-label="复制 gateway route" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
-                          <div class="cli-row"><code>gateway usage [--today|--7d]</code><button class="icon-btn sm" type="button" data-copy-text="gateway usage --7d" aria-label="复制 gateway usage" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
-                          <div class="cli-row"><code>gateway models</code><button class="icon-btn sm" type="button" data-copy-text="gateway models" aria-label="复制 gateway models" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
-                          <div class="cli-row"><code>gateway reload</code><button class="icon-btn sm" type="button" data-copy-text="gateway reload" aria-label="复制 gateway reload" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
-                          <div class="cli-row"><code>gateway ui</code><button class="icon-btn sm" type="button" data-copy-text="gateway ui" aria-label="复制 gateway ui" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
-                          <div class="cli-row"><code>gateway version</code><button class="icon-btn sm" type="button" data-copy-text="gateway version" aria-label="复制 gateway version" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
-                          <div class="cli-row"><code>gateway doctor</code><button class="icon-btn sm" type="button" data-copy-text="gateway doctor" aria-label="复制 gateway doctor" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
-                          <div class="cli-row"><code>gateway serve --detach</code><button class="icon-btn sm" type="button" data-copy-text="gateway serve --detach" aria-label="复制 gateway serve --detach" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
+                          <div class="cli-row"><code>keywing serve [--listen 127.0.0.1:8787] [--config path] [--embedded]</code><button class="icon-btn sm" type="button" data-copy-text="keywing serve --listen 127.0.0.1:8787" aria-label="复制 keywing serve" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
+                          <div class="cli-row"><code>keywing status</code><button class="icon-btn sm" type="button" data-copy-text="keywing status" aria-label="复制 keywing status" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
+                          <div class="cli-row"><code>keywing provider add|list|remove|test|reset</code><button class="icon-btn sm" type="button" data-copy-text="keywing provider list" aria-label="复制 keywing provider" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
+                          <div class="cli-row"><code>keywing route list|set</code><button class="icon-btn sm" type="button" data-copy-text="keywing route list" aria-label="复制 keywing route" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
+                          <div class="cli-row"><code>keywing usage [--today|--7d]</code><button class="icon-btn sm" type="button" data-copy-text="keywing usage --7d" aria-label="复制 keywing usage" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
+                          <div class="cli-row"><code>keywing models</code><button class="icon-btn sm" type="button" data-copy-text="keywing models" aria-label="复制 keywing models" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
+                          <div class="cli-row"><code>keywing reload</code><button class="icon-btn sm" type="button" data-copy-text="keywing reload" aria-label="复制 keywing reload" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
+                          <div class="cli-row"><code>keywing ui</code><button class="icon-btn sm" type="button" data-copy-text="keywing ui" aria-label="复制 keywing ui" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
+                          <div class="cli-row"><code>keywing version</code><button class="icon-btn sm" type="button" data-copy-text="keywing version" aria-label="复制 keywing version" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
+                          <div class="cli-row"><code>keywing doctor</code><button class="icon-btn sm" type="button" data-copy-text="keywing doctor" aria-label="复制 keywing doctor" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
+                          <div class="cli-row"><code>keywing serve --detach</code><button class="icon-btn sm" type="button" data-copy-text="keywing serve --detach" aria-label="复制 keywing serve --detach" data-tip="复制"><svg class="ic" width="16" height="16"><use href="#i-s16-copy"/></svg></button></div>
                         </div>
                         <p class="helper-line">退出码：0 成功 / 1 一般错误 / 2 配置错误 / 3 端口占用 / 4 鉴权失败。桌面端不直接读写 <code class="mono">config.json</code>（导入导出除外），所有修改走控制 API。</p>
                       </div>
@@ -2806,7 +2806,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
                             </tbody>
                           </table>
                         </div>
-                        <p class="helper-line"><code class="mono">/api/*</code> 必须携带 <code class="mono">Authorization: Bearer &lt;control.token&gt;</code> 并拒绝带 <code class="mono">Origin</code> 的浏览器请求；错误统一为 <code class="mono">{"error":{"code":"...","message":"..."}}</code>。请求 ID（ULID）贯穿响应头 <code class="mono">X-Gateway-Request-Id</code>、日志与用量。<code class="mono">/metrics</code>（Prometheus 文本）为 v1.1 可选能力，v1 不做分布式追踪。</p>
+                        <p class="helper-line"><code class="mono">/api/*</code> 必须携带 <code class="mono">Authorization: Bearer &lt;control.token&gt;</code> 并拒绝带 <code class="mono">Origin</code> 的浏览器请求；错误统一为 <code class="mono">{"error":{"code":"...","message":"..."}}</code>。请求 ID（UUIDv7，Guid.CreateVersion7()）贯穿响应头 <code class="mono">X-Keywing-Request-Id</code>、日志与用量。<code class="mono">/metrics</code>（Prometheus 文本）为 v1.1 可选能力，v1 不做分布式追踪。</p>
                       </div>
                     </details>
                     <details class="expander">
@@ -2863,7 +2863,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
                             </tbody>
                           </table>
                         </div>
-                        <p class="helper-line">禁止转发客户端 Authorization、x-api-key、x-goog-api-key、Cookie、Origin、Referer、Sec-Fetch-*、Content-Encoding 与 Accept-Encoding；<code class="mono">User-Agent</code> 设为 <code class="mono">gateway/&lt;version&gt;</code>。所有 JSON/SSE 响应带 <code class="mono">X-Content-Type-Options: nosniff</code>。</p>
+                        <p class="helper-line">禁止转发客户端 Authorization、x-api-key、x-goog-api-key、Cookie、Origin、Referer、Sec-Fetch-*、Content-Encoding 与 Accept-Encoding；<code class="mono">User-Agent</code> 设为 <code class="mono">keywing/&lt;version&gt;</code>。所有 JSON/SSE 响应带 <code class="mono">X-Content-Type-Options: nosniff</code>。</p>
                       </div>
                     </details>
                   </div>
@@ -2872,7 +2872,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
                       <div class="about-box">
                         <div class="about-tile"><svg class="ic" width="24" height="24"><use href="#i-routing-fill"/></svg></div>
                         <div style="min-width:0;flex:1">
-                          <div class="about-name">Gateway <span class="faint" style="font-weight:400;font-size:12px">本地 LLM 网关</span></div>
+                          <div class="about-name">Keywing <span class="faint" style="font-weight:400;font-size:12px">本地 LLM 网关</span></div>
                           <div class="about-meta">版本 0.1.0 · 配置版本 1 · MIT 许可 · 无遥测</div>
                           <div class="about-chips">
                             <span class="chip">NativeAOT</span><span class="chip">4 协议</span><span class="chip">无 WebView</span><span class="chip">单文件 14.2 MB</span><span class="chip">空载 RSS 22.1 MB</span>
@@ -3113,7 +3113,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
   <div class="dlg-body">
     <div class="infobar">
       <svg class="ic" width="18" height="18"><use href="#i-info"/></svg>
-      <div class="infobar-body">请求需携带 <code class="mono">Authorization: Bearer gw-…</code> 或 <code class="mono">x-api-key: gw-…</code>；不合法返回 401。未配置任何 Key 时 <code class="mono">/v1/*</code> 对本机进程开放。</div>
+      <div class="infobar-body">请求需携带 <code class="mono">Authorization: Bearer kw-…</code> 或 <code class="mono">x-api-key: kw-…</code>；不合法返回 401。未配置任何 Key 时 <code class="mono">/v1/*</code> 对本机进程开放。</div>
     </div>
     <div id="ckList"></div>
     <div id="ckNewWrap" hidden>
@@ -3129,7 +3129,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
       <label class="field"><span class="field-label">有效期</span><span class="select-wrap"><select class="select" id="ckExpiry"><option value="never">永不过期</option><option value="30">30 天</option><option value="90">90 天</option><option value="365">365 天</option></select><svg class="ic" width="14" height="14"><use href="#i-s16-chevron-down"/></svg></span></label>
     </div>
   </div>
-  <div class="dlg-foot"><span class="faint" style="font-size:12px;flex:1">Key 前缀固定为 gw-</span><button class="btn" type="button" id="btnGenKey"><svg class="ic" width="16" height="16"><use href="#i-add"/></svg>生成 Key</button><button class="btn btn-accent" type="button" id="btnDoneCk">完成</button></div>
+  <div class="dlg-foot"><span class="faint" style="font-size:12px;flex:1">Key 前缀固定为 kw-</span><button class="btn" type="button" id="btnGenKey"><svg class="ic" width="16" height="16"><use href="#i-add"/></svg>生成 Key</button><button class="btn btn-accent" type="button" id="btnDoneCk">完成</button></div>
 </dialog>
 
 <dialog class="dialog dlg-lg" id="logsDialog" aria-labelledby="logsTitle">
@@ -3143,7 +3143,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
         <button type="button" data-level="all" aria-pressed="true">全部</button><button type="button" data-level="warn" aria-pressed="false">警告及以上</button><button type="button" data-level="error" aria-pressed="false">错误</button>
       </div>
       <label class="search-box" style="flex:0 1 220px"><svg class="ic" width="16" height="16"><use href="#i-s16-search"/></svg><span class="sr-only">搜索日志</span><input class="input" id="logSearch" type="search" placeholder="搜索 req / provider / 关键字" autocomplete="off" /></label>
-      <span class="faint" style="font-size:12px;margin-left:auto" id="logCount">gateway.log · JSON lines</span>
+      <span class="faint" style="font-size:12px;margin-left:auto" id="logCount">keywing.log · JSON lines</span>
       <button class="icon-btn sm" type="button" id="btnLogsDownload" aria-label="下载日志" data-tip="下载日志"><svg class="ic" width="16" height="16"><use href="#i-download"/></svg></button>
     </div>
     <div class="log-lines" id="logLines"></div>
@@ -3157,7 +3157,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
 
 <dialog class="dialog dlg-md" id="doctorDialog" aria-labelledby="doctorTitle">
   <div class="dlg-head">
-    <div style="flex:1;min-width:0"><h2 class="dlg-title" id="doctorTitle">运行诊断</h2><div class="dlg-sub">gateway doctor · 检查本机环境与配置</div></div>
+    <div style="flex:1;min-width:0"><h2 class="dlg-title" id="doctorTitle">运行诊断</h2><div class="dlg-sub">keywing doctor · 检查本机环境与配置</div></div>
     <button class="icon-btn sm" type="button" id="btnCloseDoctor" aria-label="关闭"><svg class="ic" width="16" height="16"><use href="#i-s16-dismiss"/></svg></button>
   </div>
   <div class="dlg-body">
@@ -3258,7 +3258,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
 </dialog>
 
 <div class="tray-pop" id="trayPop" role="menu" aria-label="托盘菜单" hidden>
-  <div class="tray-head"><span class="dot ok"></span><span>Gateway · 网关运行中</span></div>
+  <div class="tray-head"><span class="dot ok"></span><span>Keywing · 网关运行中</span></div>
   <button class="menu-item" type="button" role="menuitem" id="trayOpen"><svg class="ic" width="16" height="16"><use href="#i-routing-fill"/></svg>打开控制台</button>
   <button class="menu-item" type="button" role="menuitem" id="trayStatus"><svg class="ic" width="16" height="16"><use href="#i-info"/></svg>网关状态</button>
   <div class="menu-sep"></div>
@@ -3290,7 +3290,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
 </div>
 
 <div class="taskbar-dock" id="taskbarDock" hidden>
-  <button class="taskbar-btn" type="button" id="btnRestoreWindow"><span class="brand-tile" style="width:24px;height:24px;border-radius:5px"><svg class="ic" width="14" height="14"><use href="#i-routing-fill"/></svg></span><span>Gateway</span><span class="dot ok" id="taskbarDot"></span></button>
+  <button class="taskbar-btn" type="button" id="btnRestoreWindow"><span class="brand-tile" style="width:24px;height:24px;border-radius:5px"><svg class="ic" width="14" height="14"><use href="#i-routing-fill"/></svg></span><span>Keywing</span><span class="dot ok" id="taskbarDot"></span></button>
   <span class="taskbar-hint">点击恢复窗口</span>
 </div>
 
@@ -3378,21 +3378,21 @@ curl -s http://127.0.0.1:8787/v1/messages \
     try { if (typeof renderLineChart === 'function') renderLineChart(); if (typeof renderLegend === 'function') renderLegend(); } catch (e) {}
   }
   try {
-    const saved = localStorage.getItem('gw-theme-mode');
+    const saved = localStorage.getItem('kw-theme-mode');
     if (saved && themeModes.indexOf(saved) >= 0) themeMode = saved;
   } catch (e) {}
   applyTheme(themeMode);
   $('#themeQuick').addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     applyTheme(next);
-    try { localStorage.setItem('gw-theme-mode', themeMode); } catch (e) {}
+    try { localStorage.setItem('kw-theme-mode', themeMode); } catch (e) {}
     toast('外观已切换为' + (next === 'dark' ? '深色' : '浅色'));
   });
   $('#themeSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-theme-mode]');
     if (!b) return;
     applyTheme(b.dataset.themeMode);
-    try { localStorage.setItem('gw-theme-mode', themeMode); } catch (err) {}
+    try { localStorage.setItem('kw-theme-mode', themeMode); } catch (err) {}
     toast(b.dataset.themeMode === 'system' ? '主题已设为跟随系统' : b.dataset.themeMode === 'dark' ? '外观已切换为深色' : '外观已切换为浅色');
   });
   darkQuery.addEventListener('change', () => { if (themeMode === 'system') applyTheme('system'); });
@@ -3411,11 +3411,11 @@ curl -s http://127.0.0.1:8787/v1/messages \
     document.documentElement.dataset.material = m;
     $$('#materialCards [data-material-opt]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.materialOpt === m)));
     if ($('#materialNote')) $('#materialNote').textContent = materialNotes[m];
-    try { localStorage.setItem('gw-material', m); } catch (e) {}
+    try { localStorage.setItem('kw-material', m); } catch (e) {}
     if (announce) toast('窗口材质已切换为 ' + materialNames[m]);
   }
   try {
-    const savedMat = localStorage.getItem('gw-material');
+    const savedMat = localStorage.getItem('kw-material');
     if (savedMat && materialModes.indexOf(savedMat) >= 0) materialMode = savedMat;
   } catch (e) {}
   applyMaterial(materialMode, false);
@@ -3473,7 +3473,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
     document.body.classList.toggle('nav-collapsed', !!collapsed);
     document.body.classList.toggle('nav-expanded', !collapsed);
     document.body.classList.remove('nav-open');
-    try { localStorage.setItem('gw-nav-collapsed', collapsed ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem('kw-nav-collapsed', collapsed ? '1' : '0'); } catch (e) {}
     hideNavFloatTip();
     closeFlyout();
     syncNavToggleUI();
@@ -3489,7 +3489,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
     setNavCollapsed(!isNavCollapsedVisual(), true);
   }
   try {
-    const savedNav = localStorage.getItem('gw-nav-collapsed');
+    const savedNav = localStorage.getItem('kw-nav-collapsed');
     if (savedNav === '1') { document.body.classList.add('nav-collapsed'); document.body.classList.remove('nav-expanded'); }
     else if (savedNav === '0') { document.body.classList.add('nav-expanded'); document.body.classList.remove('nav-collapsed'); }
   } catch (e) {}
@@ -5030,7 +5030,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
 
   /* Settings */
   let settingsSnapshot = null;
-  let clientKeys = [{ id: 'ci-1', name: 'laptop', masked: 'gw-••••••••••7f3a', created: '2026-12-20', expires: '永不过期' }];
+  let clientKeys = [{ id: 'ci-1', name: 'laptop', masked: 'kw-••••••••••7f3a', created: '2026-12-20', expires: '永不过期' }];
   let ckSeq = 1;
   function readSettings() {
     return {
@@ -5169,9 +5169,9 @@ curl -s http://127.0.0.1:8787/v1/messages \
     const name = $('#ckName').value.trim() || '未命名 Key';
     const expiry = $('#ckExpiry').options[$('#ckExpiry').selectedIndex].textContent;
     const suffix = ('0000' + Math.floor(Math.random() * 0xffff).toString(16)).slice(-4);
-    const plain = 'gw-' + suffix + Math.random().toString(16).slice(2, 12).padEnd(10, '0');
+    const plain = 'kw-' + suffix + Math.random().toString(16).slice(2, 12).padEnd(10, '0');
     ckSeq++;
-    clientKeys.push({ id: 'ci-' + ckSeq, name: name, masked: 'gw-••••••••••' + suffix, created: '2026-12-29', expires: expiry });
+    clientKeys.push({ id: 'ci-' + ckSeq, name: name, masked: 'kw-••••••••••' + suffix, created: '2026-12-29', expires: expiry });
     $('#ckNewValue').textContent = plain;
     $('#ckNewWrap').hidden = false;
     $('#ckName').value = '';
@@ -5209,9 +5209,9 @@ curl -s http://127.0.0.1:8787/v1/messages \
     { ts: '14:20:33.077', lvl: 'warn', msg: 'req=req_01JQ8Z3K7M2N5Q0 rest key=anthropic/k1 code=402 rule=quota-step-30m' },
     { ts: '14:18:02.913', lvl: 'info', msg: 'models sync provider=openrouter count=312 durationMs=842' },
     { ts: '14:12:40.005', lvl: 'info', msg: 'heartbeat active=2 queued=0 rests=2 memoryRssMb=22.1' },
-    { ts: '14:10:11.276', lvl: 'warn', msg: 'gateway version older than desktop: gateway=0.0.9 desktop=0.1.0' },
+    { ts: '14:10:11.276', lvl: 'warn', msg: 'keywing version older than desktop: keywing=0.0.9 desktop=0.1.0' },
     { ts: '14:02:55.630', lvl: 'info', msg: 'req=req_01JQ8Z3K7M2N5Q2 protocol-memo provider=anthropic model=claude-haiku-4-5 endpoint=anthropic' },
-    { ts: '13:58:19.402', lvl: 'info', msg: 'gateway started version=0.1.0 listen=127.0.0.1:8787 configVersion=1' }
+    { ts: '13:58:19.402', lvl: 'info', msg: 'keywing started version=0.1.0 listen=127.0.0.1:8787 configVersion=1' }
   ];
   let logFilterLevel = 'all';
   let logQuery = '';
@@ -5228,13 +5228,13 @@ curl -s http://127.0.0.1:8787/v1/messages \
     $('#logLines').innerHTML = lines.length
       ? lines.map((l) => `<div class="log-line"><span class="log-ts">2026-12-29T${esc(l.ts)}Z</span><span class="log-lvl ${l.lvl}">${l.lvl.toUpperCase()}</span><span class="log-msg">${esc(l.msg)}</span></div>`).join('')
       : '<div class="log-line"><span class="log-msg">无匹配日志</span></div>';
-    $('#logCount').textContent = '显示 ' + lines.length + ' / ' + logData.length + ' 行 · gateway.log';
+    $('#logCount').textContent = '显示 ' + lines.length + ' / ' + logData.length + ' 行 · keywing.log';
   }
   $('#logSearch').addEventListener('input', (e) => { logQuery = e.target.value; renderLogs(); });
   $('#btnLogsDownload').addEventListener('click', () => {
     const text = currentLogLines.map((l) => '2026-12-29T' + l.ts + 'Z ' + l.lvl.toUpperCase() + ' ' + l.msg).join('\n') + '\n';
-    downloadFile('gateway.log', text, 'text/plain;charset=utf-8');
-    toast('已下载 gateway.log（' + currentLogLines.length + ' 行）');
+    downloadFile('keywing.log', text, 'text/plain;charset=utf-8');
+    toast('已下载 keywing.log（' + currentLogLines.length + ' 行）');
   });
   $('#btnViewLogs').addEventListener('click', () => { renderLogs(); $('#logsDialog').showModal(); });
   $('#btnFlyoutLogs').addEventListener('click', () => { closeFlyout(); renderLogs(); $('#logsDialog').showModal(); });
@@ -5338,7 +5338,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
         candidates: routes[rid].candidates.map((c, i) => ({ order: i + 1, model: c.model, weight: c.weight }))
       })),
       aliases: aliases.map((a) => ({ from: a.from, to: a.to, note: a.note })),
-      clientKeys: clientKeys.map((k) => ({ id: k.id, name: k.name, created: k.created, expires: k.expires, secret: includeKeys ? 'gw-demo-client-key' : '***' })),
+      clientKeys: clientKeys.map((k) => ({ id: k.id, name: k.name, created: k.created, expires: k.expires, secret: includeKeys ? 'kw-demo-client-key' : '***' })),
       settings: {
         allowOriginNone: s.allowOrigin, maxBodyMb: s.maxBody, maxOutputTokens: s.maxTokens,
         headerTimeoutSeconds: s.headerTimeout, streamIdleSeconds: s.streamIdle,
@@ -5421,7 +5421,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
       aliases = cfg.aliases.map((a) => ({ from: String(a.from || ''), to: String(a.to || ''), note: a.note || '' })).filter((a) => a.from && a.to);
     }
     if (Array.isArray(cfg.clientKeys)) {
-      clientKeys = cfg.clientKeys.map((k, i) => ({ id: k.id || ('ci-' + (i + 1)), name: k.name || 'client', masked: 'gw-••••••••' + String(k.secret || 'xxxx').slice(-4), created: k.created || todayStamp(), expires: k.expires || '永不过期' }));
+      clientKeys = cfg.clientKeys.map((k, i) => ({ id: k.id || ('ci-' + (i + 1)), name: k.name || 'client', masked: 'kw-••••••••' + String(k.secret || 'xxxx').slice(-4), created: k.created || todayStamp(), expires: k.expires || '永不过期' }));
       ckSeq = clientKeys.length;
     }
     const pids = Object.keys(providers);
@@ -5507,7 +5507,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
         'NativeAOT 发布门禁：禁用反射与运行时生成，Windows / Linux 单文件构建体积回归检查。',
         '托盘与关闭行为：默认退出桌面端并释放约 47 MB，网关继续驻留后台。'
       ];
-      $('#updateBody').innerHTML = '<div class="update-release"><div class="update-version"><strong>Gateway 0.1.0</strong><span class="pill ok sm">当前版本</span>' + (notesOnly ? '' : '<span class="pill neutral sm">已是最新</span>') + '</div>' +
+      $('#updateBody').innerHTML = '<div class="update-release"><div class="update-version"><strong>Keywing 0.1.0</strong><span class="pill ok sm">当前版本</span>' + (notesOnly ? '' : '<span class="pill neutral sm">已是最新</span>') + '</div>' +
         (notesOnly ? '' : '<div class="infobar"><svg class="ic" width="18" height="18"><use href="#i-info"/></svg><div class="infobar-body">已通过更新通道 <code class="mono">stable</code> 检查：当前已是最新版本。更新检查不携带遥测或配置数据。</div></div>') +
         '<div style="font-size:12.5px;font-weight:600">v0.1.0 发布说明</div><ul class="update-notes">' + notes.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul>' +
         '<p class="helper-line">SHA-256 校验与签名占位：<span class="mono">sha256:9f2c…a71e</span> · 单文件 / 自包含发布</p></div>';
@@ -5517,8 +5517,8 @@ curl -s http://127.0.0.1:8787/v1/messages \
   $('#btnCloseUpdate').addEventListener('click', () => { clearTimeout(updateTimer); $('#updateDialog').close(); });
   $('#btnCancelUpdate').addEventListener('click', () => { clearTimeout(updateTimer); $('#updateDialog').close(); });
   $('#btnUpdateAction').addEventListener('click', () => openUpdateDialog(true));
-  $('#btnOpenConfigDir').addEventListener('click', () => toast('已打开配置目录：~/.config/gateway（原型示意）'));
-  $('#btnFlyoutConfig').addEventListener('click', () => { closeFlyout(); toast('已打开配置目录：~/.config/gateway（原型示意）'); });
+  $('#btnOpenConfigDir').addEventListener('click', () => toast('已打开配置目录：~/.config/keywing（原型示意）'));
+  $('#btnFlyoutConfig').addEventListener('click', () => { closeFlyout(); toast('已打开配置目录：~/.config/keywing（原型示意）'); });
 
   /* Flyout rests & actions */
   function renderFlyoutRests() {
@@ -5675,28 +5675,28 @@ curl -s http://127.0.0.1:8787/v1/messages \
       endpoint: () => 'POST /v1/responses',
       curl: (m) => `curl -s http://127.0.0.1:8787/v1/responses \\
   -H 'Content-Type: application/json' \\
-  -H 'Authorization: Bearer gw-demo' \\
+  -H 'Authorization: Bearer kw-demo' \\
   -d '${JSON.stringify({ model: m, input: 'ping' })}'`
     },
     gemini: {
       endpoint: (m) => 'POST /v1beta/models/' + m + ':generateContent',
       curl: (m) => `curl -s "http://127.0.0.1:8787/v1beta/models/${m}:generateContent" \\
   -H 'Content-Type: application/json' \\
-  -H 'x-goog-api-key: gw-demo' \\
+  -H 'x-goog-api-key: kw-demo' \\
   -d '${JSON.stringify({ contents: [{ parts: [{ text: 'ping' }] }] })}'`
     },
     opencode: {
       endpoint: () => 'POST /v1/chat/completions',
       curl: (m) => `curl -s http://127.0.0.1:8787/v1/chat/completions \\
   -H 'Content-Type: application/json' \\
-  -H 'Authorization: Bearer gw-demo' \\
+  -H 'Authorization: Bearer kw-demo' \\
   -d '${JSON.stringify({ model: m, messages: [{ role: 'user', content: 'ping' }] })}'`
     },
     sdk: {
       endpoint: () => 'POST /v1/chat/completions',
       curl: (m) => `curl -s http://127.0.0.1:8787/v1/chat/completions \\
   -H 'Content-Type: application/json' \\
-  -H 'Authorization: Bearer gw-demo' \\
+  -H 'Authorization: Bearer kw-demo' \\
   -d '${JSON.stringify({ model: m, messages: [{ role: 'user', content: 'ping' }] })}'`
     }
   };
@@ -5989,7 +5989,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
         }
         return item;
       }
-      const item = { id: it.shown, object: 'model', type: 'model', created: 0, owned_by: 'gateway', display_name: it.display };
+      const item = { id: it.shown, object: 'model', type: 'model', created: 0, owned_by: 'keywing', display_name: it.display };
       if (metaOn && m) {
         item.context_window = m.context;
         item.max_input_tokens = m.context;
@@ -6136,7 +6136,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
     },
     responses: {
       path: () => '/v1/responses',
-      headers: (c) => Object.assign({ 'Content-Type': 'application/json', Authorization: 'Bearer gw-demo' }, c.sticky ? { 'x-session-id': 'sess_lab_7f3a' } : {}),
+      headers: (c) => Object.assign({ 'Content-Type': 'application/json', Authorization: 'Bearer kw-demo' }, c.sticky ? { 'x-session-id': 'sess_lab_7f3a' } : {}),
       body: (c) => {
         let input = c.prompt;
         if (c.image || c.pdf) {
@@ -6154,7 +6154,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
     },
     chat: {
       path: () => '/v1/chat/completions',
-      headers: (c) => Object.assign({ 'Content-Type': 'application/json', Authorization: 'Bearer gw-demo' }, c.sticky ? { 'x-session-id': 'sess_lab_7f3a' } : {}),
+      headers: (c) => Object.assign({ 'Content-Type': 'application/json', Authorization: 'Bearer kw-demo' }, c.sticky ? { 'x-session-id': 'sess_lab_7f3a' } : {}),
       body: (c) => {
         const messages = [];
         if (c.system) messages.push({ role: 'system', content: c.system });
@@ -6173,7 +6173,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
     },
     gemini: {
       path: (m) => '/v1beta/models/' + m + ':generateContent',
-      headers: (c) => Object.assign({ 'Content-Type': 'application/json', 'x-goog-api-key': 'gw-demo' }, c.sticky ? { 'x-session-id': 'sess_lab_7f3a' } : {}),
+      headers: (c) => Object.assign({ 'Content-Type': 'application/json', 'x-goog-api-key': 'kw-demo' }, c.sticky ? { 'x-session-id': 'sess_lab_7f3a' } : {}),
       body: (c) => {
         const parts = [];
         if (c.image) parts.push({ inlineData: { mimeType: 'image/png', data: '<demo-image-base64>' } });
@@ -6378,19 +6378,19 @@ curl -s http://127.0.0.1:8787/v1/messages \
     const lines = [
       `HTTP/1.1 ${status} ${statusText}`,
       `content-type: ${isStream ? 'text/event-stream; charset=utf-8' : 'application/json; charset=utf-8'}`,
-      `x-gateway-request-id: ${opts.reqId || ('01JQ' + Date.now().toString(36).toUpperCase().slice(-6) + 'GW')}`,
+      `x-keywing-request-id: ${opts.reqId || ('01JQ' + Date.now().toString(36).toUpperCase().slice(-6) + 'GW')}`,
       'x-content-type-options: nosniff',
       'date: ' + new Date().toUTCString()
     ];
     if (status === 200) {
-      lines.push(`x-gateway-upstream-protocol: ${opts.upProto || 'Chat'}`);
-      lines.push(`x-gateway-failovers: ${opts.failovers || 0}`);
-      if (opts.ambiguousRetry) lines.push('x-gateway-ambiguous-retry: true');
+      lines.push(`x-keywing-upstream-protocol: ${opts.upProto || 'Chat'}`);
+      lines.push(`x-keywing-failovers: ${opts.failovers || 0}`);
+      if (opts.ambiguousRetry) lines.push('x-keywing-ambiguous-retry: true');
       if (opts.reasoning) lines.push('x-reasoning-included: true');
       if (isStream) lines.push('cache-control: no-cache');
-      if (opts.respId) lines.push(`x-gateway-response-id: ${opts.respId}`);
+      if (opts.respId) lines.push(`x-keywing-response-id: ${opts.respId}`);
     } else {
-      lines.push(`x-gateway-error-code: ${opts.error || 'error'}`);
+      lines.push(`x-keywing-error-code: ${opts.error || 'error'}`);
       if (status === 429) lines.push('retry-after: 30');
       if (opts.extra) lines.push(opts.extra);
     }
@@ -7170,7 +7170,7 @@ curl -s http://127.0.0.1:8787/v1/messages \
       ['测试当前供应商连接', '连接测试', () => { activatePage('providers'); $('#btnTest').click(); }, 'test 测试'],
       ['同步当前供应商模型', '模型目录', () => { activatePage('providers'); syncCurrentModels(); }, 'sync 同步'],
       ['查看运行日志', '诊断', () => { $('#btnViewLogs').click(); }, 'logs 日志'],
-      ['运行诊断（gateway doctor）', '诊断', () => { $('#btnDoctor').click(); }, 'doctor 诊断'],
+      ['运行诊断（keywing doctor）', '诊断', () => { $('#btnDoctor').click(); }, 'doctor 诊断'],
       ['导出配置（脱敏）', '配置', () => { activatePage('settings'); downloadFile('config.redacted.json', JSON.stringify(buildConfig(false), null, 2), 'application/json'); toast('已导出 config.redacted.json（API Key 已脱敏）'); }, 'export 导出'],
       ['导出用量 CSV', '用量', () => { activatePage('usage'); downloadFile('usage-' + todayStamp() + '.csv', buildUsageCsv(), 'text/csv'); toast('已导出用量 CSV'); }, 'csv 导出'],
       ['打开故障分类与重试规则', '规则', () => { openRules(); }, 'rules fault 故障'],
